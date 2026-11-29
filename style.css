@@ -696,3 +696,75 @@ body.invitation-view{margin:0;width:100%;height:100dvh;overflow:hidden;backgroun
  .invitation-view #functionPage .pillar-composition .hijri{margin-bottom:8px}
  .invitation-view #functionPage .pillar-date .date-number{font-size:clamp(64px,20vw,105px)}
 }
+
+/* Full supplied floral arch, including the lotus border: no pillar or card. */
+.invitation-view #functionPage{
+ background-color:#faf7ef;
+ background-image:url('/assets/darees-floral-arch.jpg');
+ background-position:center center;
+ background-size:100% 100%;
+ background-repeat:no-repeat;
+ padding-top:max(clamp(94px,23dvh,220px),env(safe-area-inset-top));
+ padding-bottom:max(clamp(90px,18dvh,175px),env(safe-area-inset-bottom));
+ padding-inline:clamp(54px,18vw,140px);
+ justify-content:center;
+}
+.invitation-view #functionPage .arch-composition{
+ width:min(100%,450px);
+ max-width:100%;
+ border:0;
+ outline:0;
+ background:none;
+ box-shadow:none;
+ gap:0;
+}
+.invitation-view #functionPage .arch-composition .function-title{
+ font-size:clamp(28px,8vw,58px);
+ line-height:1.45;
+ white-space:normal;
+ margin:0;
+}
+.invitation-view #functionPage .arch-composition h2{
+ font-size:clamp(21px,5.4vw,33px);
+ color:#805536;
+ line-height:1.15;
+}
+.invitation-view #functionPage .arch-composition .fine-rule{margin:10px auto}
+.invitation-view #functionPage .arch-composition .hijri{
+ font-size:clamp(17px,4.7vw,25px);
+ line-height:1.65;
+ margin:0 0 10px;
+}
+.invitation-view #functionPage .arch-date{
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ width:100%;
+}
+.invitation-view #functionPage .arch-date .weekday{margin:0;color:#805536}
+.invitation-view #functionPage .arch-date .date-number{
+ font-size:clamp(75px,15dvh,132px);
+ line-height:.9;
+ color:#aa712c;
+ margin:8px auto;
+}
+.invitation-view #functionPage .arch-date .month{
+ font-size:clamp(24px,6.6vw,39px);
+}
+.invitation-view #functionPage .scroll-cue{margin:12px auto 0;flex-shrink:0}
+@media(min-width:800px){
+ .invitation-view #functionPage{background-size:min(100%,calc(100dvh * .563)) 100%;padding-inline:0}
+ .invitation-view #functionPage .arch-composition{width:min(64%,calc(100dvh * .36));max-width:450px}
+ .invitation-view #functionPage .arch-composition .function-title{font-size:clamp(28px,4.7dvh,52px)}
+ .invitation-view #functionPage .arch-composition h2{font-size:clamp(20px,3.4dvh,32px)}
+ .invitation-view #functionPage .arch-composition .hijri{font-size:clamp(17px,2.8dvh,25px)}
+}
+@media(max-height:690px){
+ .invitation-view #functionPage{padding-top:max(18dvh,env(safe-area-inset-top));padding-bottom:max(15dvh,env(safe-area-inset-bottom))}
+ .invitation-view #functionPage .arch-date .date-number{font-size:clamp(58px,13dvh,96px);margin:5px auto}
+ .invitation-view #functionPage .arch-composition .function-title{font-size:clamp(25px,7.5vw,42px)}
+ .invitation-view #functionPage .arch-composition .hijri{font-size:clamp(16px,4.3vw,21px);margin-bottom:5px}
+ .invitation-view #functionPage .arch-composition .fine-rule{margin:5px auto}
+ .invitation-view #functionPage .scroll-cue{margin:5px auto 0;flex-basis:28px}
+}
