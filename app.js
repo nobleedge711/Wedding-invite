@@ -1,5 +1,5 @@
 'use strict';
-const C=window.WEDDING_CONFIG||{}, root=document.getElementById('root'), fragment=new URLSearchParams(location.hash.slice(1)), path=location.pathname.replace(/\/+$/,'')||'/', token=fragment.get('token')||'', preview=path==='/preview';
+const C=window.WEDDING_CONFIG||{}, root=document.getElementById('root'), fragment=new URLSearchParams(location.hash.slice(1)), path=location.pathname.replace(/\/+$/,'')||'/', token=fragment.get('token')||'';
 const $=id=>document.getElementById(id), esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let accessToken='', guest=null, rows=[], familyLinks=[], busy=false, timer=null, music=null;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -33,17 +33,18 @@ function calendar(){
 function download(name,content,type){const u=URL.createObjectURL(new Blob([content],{type}));const a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);}
 function renderRsvp(){
  const box=$('rsvpBody');box.replaceChildren();
+ if(!Number.isInteger(guest.allocated)||guest.allocated<1||guest.public_view){const note=guest.reason==='unavailable'?'We could not verify your invitation. Please reload your personal link to try again.':guest.reason==='invalid'?'This invitation link is invalid or no longer active. Please use your valid personal invitation link.':'RSVP is available only through a personal invitation link.';box.innerHTML='<p class="small">Reserved for up to 0 guests</p><form id="rsvpForm"><fieldset disabled aria-disabled="true" class="public-rsvp"><div class="choices"><label class="choice"><input type="radio" name="attendance" disabled> Joyfully Accept</label><label class="choice"><input type="radio" name="attendance" disabled> Regretfully Decline</label></div><label>Number attending<select id="guestCount" disabled><option value="0">0</option></select></label><button id="submitRsvp" class="cta" type="submit" disabled>Submit RSVP</button></fieldset></form><p class="small">'+esc(note)+'</p>';$('rsvpForm').onsubmit=e=>{e.preventDefault();};return;}
  if(guest.status!=='pending'){box.innerHTML='<div class="line"></div><h3>Thank you for responding</h3><p>'+ (guest.status==='accepted'?'Joyfully accepted · '+esc(guest.attending)+' attending':'Regretfully declined')+'</p><p class="small">Your response has been recorded.</p>';return;}
  if(guest.closed){box.textContent='RSVP submissions are now closed. Thank you.';return;}
  box.innerHTML='<p><strong>'+esc(guest.guest_name)+'</strong></p><p class="small">Reserved for up to '+esc(guest.allocated)+' guest(s)</p><form id="rsvpForm"><div class="choices"><label class="choice"><input type="radio" name="attendance" value="accepted" required> Joyfully Accept</label><label class="choice"><input type="radio" name="attendance" value="declined" required> Regretfully Decline</label></div><label id="countLabel" hidden>Number attending<select id="guestCount"></select></label><button id="submitRsvp" class="cta" type="submit">Submit RSVP</button></form>';
  for(let i=1;i<=guest.allocated;i++)$('guestCount').add(new Option(i,i));
  const form=$('rsvpForm');form.onchange=()=>show('countLabel',form.elements.attendance.value==='accepted');
- form.onsubmit=async e=>{e.preventDefault();if(busy)return;const status=form.elements.attendance.value,count=status==='accepted'?Number($('guestCount').value):0;if(!['accepted','declined'].includes(status)||!Number.isInteger(count)||(status==='accepted'&&(count<1||count>guest.allocated)))return;busy=true;
+ form.onsubmit=async e=>{e.preventDefault();if(busy||guest.public_view||!Number.isInteger(guest.allocated)||guest.allocated<1||!/^[a-f0-9]{64}$/.test(token))return;const status=form.elements.attendance.value,count=status==='accepted'?Number($('guestCount').value):0;if(!['accepted','declined'].includes(status)||!Number.isInteger(count)||(status==='accepted'&&(count<1||count>guest.allocated)))return;busy=true;
  const d=$('confirm');$('confirmText').textContent=status==='accepted'?'Confirm attendance for '+count+' guest(s)?':'Confirm that you will not attend?';
  d.returnValue='cancel';d.showModal();await new Promise(resolve=>d.addEventListener('close',resolve,{once:true}));if(d.returnValue!=='confirm'){busy=false;return;}
  $('submitRsvp').disabled=true;$('rsvpError').textContent='';
- try{guest=preview?{...guest,status,attending:count}:await rpc('wedding_rsvp',{p_token:token,p_status:status,p_attending:count});renderRsvp();}
- catch(e){$('rsvpError').textContent=e.message;try{if(!preview){guest=await rpc('wedding_guest',{p_token:token,p_open:false});renderRsvp();}}catch{}}
+ try{guest=await rpc('wedding_rsvp',{p_token:token,p_status:status,p_attending:count});renderRsvp();}
+ catch(e){$('rsvpError').textContent=e.message;try{guest=await rpc('wedding_guest',{p_token:token,p_open:false});renderRsvp();}catch{}}
  finally{busy=false;if($('submitRsvp'))$('submitRsvp').disabled=false;}};
 }
 function observe(){
@@ -53,12 +54,22 @@ function observe(){
  document.querySelectorAll('.reveal').forEach(e=>observer.observe(e));observer.observe(video);
  document.addEventListener('visibilitychange',()=>{if(document.hidden){video.pause();if(music)music.pause();}else {if(videoVisible){if(!video.getAttribute('src'))video.src=video.dataset.src;video.muted=true;video.play().catch(()=>{});}if(music&&$('musicToggle').dataset.muted!=='true')music.play().catch(()=>{});}});
 }
+function publicGuest(reason='none'){return {guest_name:'',allocated:0,status:'pending',attending:0,closed:false,public_view:true,reason};}
+async function loadInvitationGuest(open){
+ if(!token)return publicGuest();
+ if(!/^[a-f0-9]{64}$/.test(token))return publicGuest('invalid');
+ try{const result=await rpc('wedding_guest',{p_token:token,p_open:open});if(!result||!Number.isInteger(result.allocated)||result.allocated<1||typeof result.guest_name!=='string')return publicGuest('invalid');return result;}
+ catch(e){return publicGuest(/invalid invitation/i.test(e.message)?'invalid':'unavailable');}
+}
+function updateGreeting(){
+ $('guestGreeting').textContent=guest.public_view?'Welcome':'Dear '+guest.guest_name;
+ $('guestIntro').textContent=guest.public_view?'Celebrating the wedding of Khadijah & Qutubuddin.':'You are warmly invited to celebrate with us.';
+}
 async function invitation(){
- if(!preview&&!/^[a-f0-9]{64}$/.test(token))return errorScreen('Please use the personal invitation link shared with you.');
- guest=preview?{guest_name:'Ahmed & Family',allocated:4,status:'pending',attending:0,closed:false}:await rpc('wedding_guest',{p_token:token,p_open:false});
- root.replaceChildren($('invitation').content.cloneNode(true));$('guestGreeting').textContent='Dear '+guest.guest_name;renderRsvp();calendar();loadFont();
- $('open').onclick=async()=>{if(busy)return;busy=true;$('open').disabled=true;try{if(!preview)guest=await rpc('wedding_guest',{p_token:token,p_open:true});}catch(e){busy=false;$('open').disabled=false;alert('Unable to open invitation. Please try again.');return;}
- $('guestGreeting').textContent='Dear '+guest.guest_name;show('letter',true);renderRsvp();$('envelope').classList.add('opening');petals();if(C.music){music=new Audio(C.music);music.loop=true;music.play().catch(()=>{});show('musicToggle',true);$('musicToggle').onclick=()=>{if(music.paused){music.play().catch(()=>{});$('musicToggle').dataset.muted='false';$('musicToggle').ariaLabel='Mute music';}else{music.pause();$('musicToggle').dataset.muted='true';$('musicToggle').ariaLabel='Unmute music';}};}
+ guest=await loadInvitationGuest(false);
+ root.replaceChildren($('invitation').content.cloneNode(true));updateGreeting();renderRsvp();calendar();loadFont();
+ $('open').onclick=async()=>{if(busy)return;busy=true;$('open').disabled=true;guest=await loadInvitationGuest(true);
+ updateGreeting();show('letter',true);renderRsvp();$('envelope').classList.add('opening');petals();if(C.music){music=new Audio(C.music);music.loop=true;music.play().catch(()=>{});show('musicToggle',true);$('musicToggle').onclick=()=>{if(music.paused){music.play().catch(()=>{});$('musicToggle').dataset.muted='false';$('musicToggle').ariaLabel='Mute music';}else{music.pause();$('musicToggle').dataset.muted='true';$('musicToggle').ariaLabel='Unmute music';}};}
  observe();setTimeout(()=>{$('envelope').remove();$('guestGreeting').focus({preventScroll:true});},reduced?0:2000);busy=false;};
 }
 function stats(data){const a=data.filter(x=>!x.revoked),accepted=a.filter(x=>x.status==='accepted'),declined=a.filter(x=>x.status==='declined'),pending=a.filter(x=>x.status==='pending'),sum=(r,k)=>r.reduce((v,x)=>v+Number(x[k]||0),0);
