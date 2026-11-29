@@ -180,3 +180,9 @@
 @media(max-width:350px){.invitation-view .cover-title{font-size:42px}.invitation-view .venue{min-height:590px}.invitation-view .venue-overlay h2{font-size:50px}.envelope-caption{letter-spacing:.1em}.invitation-view .tap{font-size:16px}}
 @media(min-width:700px){.invitation-view .greeting{min-height:min(930px,100svh)}.invitation-view .religious{padding-inline:62px}.invitation-view .names{padding-inline:90px}.invitation-view .venue{width:min(100%,560px)}}
 @media(prefers-reduced-motion:reduce){.motion .invitation-view .reveal:not(.visible){opacity:1;transform:none}.scroll-cue span{animation:none}.invitation-view .envelope,.envelope-shell,.letter-insert,.invitation-view .flap{transition:none!important}}
+
+/* Keep the flap perspective local; preserve the invitation token when continuing. */
+.envelope-shell{perspective:1350px;isolation:auto}
+.scroll-cue{padding:0;background:none;border:0;color:inherit;cursor:pointer}
+.invitation-view #letter{scroll-margin-top:0}
+@media(prefers-reduced-motion:reduce){.invitation-view .seal-button{transition:none!important}}

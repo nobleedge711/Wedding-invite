@@ -67,7 +67,7 @@ function updateGreeting(){
 }
 async function invitation(){
  guest=await loadInvitationGuest(false);
- document.body.classList.add('invitation-view');root.replaceChildren($('invitation').content.cloneNode(true));updateGreeting();renderRsvp();calendar();loadFont();
+ document.body.classList.add('invitation-view');root.replaceChildren($('invitation').content.cloneNode(true));updateGreeting();renderRsvp();calendar();loadFont();$('continueInvitation').onclick=()=>$('blessings').scrollIntoView({behavior:reduced?'instant':'smooth',block:'start'});
  $('open').onclick=async()=>{if(busy)return;busy=true;$('open').disabled=true;guest=await loadInvitationGuest(true);
  updateGreeting();show('letter',true);renderRsvp();$('envelope').classList.add('opening');if(!reduced)setTimeout(()=>petals(28),680);if(C.music){music=new Audio(C.music);music.loop=true;music.play().catch(()=>{});show('musicToggle',true);$('musicToggle').onclick=()=>{if(music.paused){music.play().catch(()=>{});$('musicToggle').dataset.muted='false';$('musicToggle').ariaLabel='Mute music';}else{music.pause();$('musicToggle').dataset.muted='true';$('musicToggle').ariaLabel='Unmute music';}};}
  observe();setTimeout(()=>{$('envelope').remove();$('guestGreeting').focus({preventScroll:true});},reduced?0:2550);busy=false;};

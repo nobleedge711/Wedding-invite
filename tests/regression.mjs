@@ -67,6 +67,7 @@ async function runRegression(app, html) {
  check('Guest design keeps all interactive IDs exactly once', ['envelope','open','letter','guestGreeting','guestIntro','venueVideo','calendar','calendarOptions','googleCalendar','ics','rsvpBody','rsvpError','musicToggle','confirm','confirmText'].every(id=>(html.match(new RegExp('id="'+id+'"','g'))||[]).length===1));
  check('Opening sequence and original art preserved',html.includes('letter-insert')&&html.includes('wax-imprint')&&html.includes('/assets/monogram.webp')&&html.includes('/assets/bride.webp')&&html.includes('/assets/groom.webp')&&html.includes('/assets/religious.webp')&&app.includes('petals(28)'));
  check('Guest-only styles activated without changing admin',app.includes("document.body.classList.add('invitation-view')")&&app.includes("if(path==='/admin')return login()"));
+ check('Scroll cue never changes the private invitation URL fragment',html.includes('id="continueInvitation"')&&!html.includes('href="#blessings"')&&app.includes("$('blessings').scrollIntoView"));
  return results;
 }
 const results=await runRegression(readFileSync('app.js','utf8'),readFileSync('index.html','utf8'));
