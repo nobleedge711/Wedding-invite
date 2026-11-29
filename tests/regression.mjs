@@ -86,6 +86,9 @@ async function runRegression(app, html, css) {
  check('Gold wax imprint uses the new logo alpha mask; closing logo is unchanged',css.includes("mask:url('/assets/new-monogram.webp')")&&css.includes('.invitation-view .wax-imprint img{display:block;width:100%;height:100%;object-fit:contain;opacity:0}')&&html.includes('class="closing-monogram" src="/assets/new-monogram.webp"'));
  check('Swan entrances last 2.5 seconds with wider gap',css.includes('transform 2.5s')&&css.includes('gap:clamp(22px,7vw,48px)')&&!css.includes('transform 1.55s'));
  check('No illustrated garden scene requested by active stylesheet',!css.includes('/assets/garden-scene.svg')&&css.includes("url('/assets/classical-garden.jpg')"));
+ check('Opening gates shifted outward and religious content aligned higher',css.includes('background-size:142% 100%')&&css.includes('justify-content:flex-start;')&&css.includes('max-width:min(740px,calc(100dvh * .62))'));
+ check('Exact pink floral texture shared by event, RSVP and closing pages',css.includes(".invitation-view #functionPage,\n.invitation-view #rsvp,\n.invitation-view #closingPage{")&&css.includes("url('/assets/pink-floral-texture.jpg')")&&html.includes('/assets/pink-floral-texture.jpg'));
+ check('Closing Arabic greeting and names enlarged, logo reduced and original lower flowers preserved',css.includes('font-size:clamp(31px,8.3vw,52px)')&&css.includes('font-size:clamp(37px,10vw,61px)')&&css.includes('width:clamp(108px,30vw,190px)')&&html.includes('id="closingPage"><div class="classical-floral-edge"'));
  return results;
 }
 const results=await runRegression(readFileSync('app.js','utf8'),readFileSync('index.html','utf8'),readFileSync('style.css','utf8'));

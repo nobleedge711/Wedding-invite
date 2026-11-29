@@ -43,3 +43,6 @@ Upload wedding-garden-art.zip to the root of the repository without extracting i
 
 ## Classical floral refinement
 Upload wedding-classical-art.zip to the repository root. The archive contains the exact supplied garden JPEG, used only as the main opening-page backdrop and restrained lower floral accents on the names and closing pages. The old garden illustration is no longer loaded or required. The pillar was intentionally omitted to avoid clutter. New calligraphy seal uses its transparent alpha as an embossed gold mask; closing logo stays navy and gold. Swans glide over 2.5 seconds with more space. RSVP, admin, calendar and database code unchanged.
+
+## Final floral texture revision
+Upload wedding-pink-texture.zip in the repository root, keeping all previous media ZIPs. Opening page gates have a wider background crop and higher religious content. The event, RSVP and closing pages use the exact supplied pink floral texture. Closing Arabic salutation and host names are enlarged and logo reduced; existing lower flowers and all animations, calendar and RSVP behavior are unchanged. Confirm actual rendering on mobile before distributing personalized links.

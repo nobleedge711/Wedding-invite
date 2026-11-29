@@ -458,3 +458,63 @@ body.invitation-view{margin:0;width:100%;height:100dvh;overflow:hidden;backgroun
 .invitation-view .swan{width:min(calc((100% - clamp(22px,7vw,48px))/2),200px)}
 @media(min-width:800px){.invitation-view #blessings .classical-backdrop{background-size:auto 100%;background-repeat:no-repeat}.invitation-view .classical-floral-edge{background-size: min(100%,760px) auto}}
 @media(max-height:690px){.invitation-view .religious.invitation-page{padding-bottom:max(85px,13dvh,env(safe-area-inset-bottom))}.invitation-view .religious-sheet{gap:15px}.invitation-view .couple-page.invitation-page{padding-bottom:max(62px,10dvh,env(safe-area-inset-bottom))}.invitation-view .closing.invitation-page{padding-bottom:max(80px,12dvh,env(safe-area-inset-bottom))}}
+
+/* Final floral refinements: open the space between the gates, preserve all wording. */
+.invitation-view #blessings .classical-backdrop{
+ background-size:142% 100%;
+ background-position:center center;
+}
+.invitation-view .religious.invitation-page{
+ justify-content:flex-start;
+ padding-top:max(clamp(42px,9.5dvh,96px),env(safe-area-inset-top));
+ padding-bottom:max(95px,15dvh,env(safe-area-inset-bottom));
+ padding-inline:clamp(16px,4.5vw,56px);
+}
+.invitation-view .religious-content{
+ width:100%;
+ max-width:min(740px,calc(100dvh * .62));
+}
+.invitation-view .religious-sheet{gap:clamp(14px,2.8dvh,30px)}
+.invitation-view .religious-sheet img{flex:none;max-width:100%}
+.invitation-view .religious .scroll-cue{margin-top:clamp(9px,1.8dvh,18px)}
+/* Use the exact soft pink self-embossed texture on the three requested pages. */
+.invitation-view #functionPage,
+.invitation-view #rsvp,
+.invitation-view #closingPage{
+ background:#fbf5f3 url('/assets/pink-floral-texture.jpg') center center/cover no-repeat;
+}
+.invitation-view #closingPage .host-names{width:100%;max-width:590px}
+.invitation-view #closingPage .closing-arabic{
+ font-size:clamp(31px,8.3vw,52px);
+ line-height:1.48;
+ margin:0 0 8px;
+}
+.invitation-view #closingPage .host-names .eyebrow{
+ font-size:clamp(10px,2.7vw,14px);
+ margin:0 0 8px;
+}
+.invitation-view #closingPage .host-names .host-name{
+ font-size:clamp(37px,10vw,61px);
+ line-height:1.55;
+ margin:0;
+}
+.invitation-view #closingPage .closing-monogram{
+ width:clamp(108px,30vw,190px);
+ max-height:20dvh;
+ margin:0 auto 14px;
+}
+@media(max-height:690px){
+ .invitation-view .religious.invitation-page{
+  padding-top:max(30px,8.5dvh,env(safe-area-inset-top));
+  padding-bottom:max(78px,13dvh,env(safe-area-inset-bottom));
+ }
+ .invitation-view .religious-sheet{gap:12px}
+ .invitation-view #closingPage .closing-arabic{font-size:clamp(27px,7.7vw,42px)}
+ .invitation-view #closingPage .host-names .host-name{font-size:clamp(32px,9vw,49px);line-height:1.5}
+ .invitation-view #closingPage .closing-monogram{max-height:18dvh}
+}
+@media(min-width:800px){
+ .invitation-view #blessings .classical-backdrop{
+  background-size:max(100%,calc(100dvh * .85)) 100%;
+ }
+}
