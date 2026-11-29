@@ -19,6 +19,8 @@ const archArt=['darees-floral-arch.jpg'];
 const archArchive='wedding-arch-art.zip';
 const whiteGoldArt=['white-embossed-texture.jpg','darees-gold-swans.webp'];
 const whiteGoldArchive='wedding-white-gold-art.zip';
+const whiteFlowerArt=['white-floral-border.jpg'];
+const whiteFlowerArchive='wedding-white-flowers.zip';
 const maxFile=24*1024*1024;
 function crc32(bytes){let c=0xffffffff;for(const byte of bytes){c^=byte;for(let i=0;i<8;i++)c=(c>>>1)^((c&1)?0xedb88320:0);}return (c^0xffffffff)>>>0;}
 function unpackMedia(file,allowed=media){
@@ -51,6 +53,9 @@ if(existsSync(brightArchive))for(const [name,bytes] of unpackMedia(brightArchive
 if(existsSync(pillarArchive))for(const [name,bytes] of unpackMedia(pillarArchive,pillarArt))imported.set(name,bytes);
 if(existsSync(archArchive))for(const [name,bytes] of unpackMedia(archArchive,archArt))imported.set(name,bytes);
 if(existsSync(whiteGoldArchive))for(const [name,bytes] of unpackMedia(whiteGoldArchive,whiteGoldArt))imported.set(name,bytes);
+if(existsSync(whiteFlowerArchive))for(const [name,bytes] of unpackMedia(whiteFlowerArchive,whiteFlowerArt))imported.set(name,bytes);
+const missingWhiteFlowers=whiteFlowerArt.filter(m=>!existsSync('assets/'+m)&&!imported.has('assets/'+m));
+if(missingWhiteFlowers.length)throw Error('White floral edition requires wedding-white-flowers.zip in repository root: '+missingWhiteFlowers.join(', '));
 const missingWhiteGold=whiteGoldArt.filter(m=>!existsSync('assets/'+m)&&!imported.has('assets/'+m));
 if(missingWhiteGold.length)throw Error('White & Gold edition requires wedding-white-gold-art.zip in repository root: '+missingWhiteGold.join(', '));
 const missingArch=archArt.filter(m=>!existsSync('assets/'+m)&&!imported.has('assets/'+m));
@@ -76,6 +81,6 @@ const fontBytes=readFileSync('assets/kanz-al-marjaan.ttf');if(fontBytes.length<4
 if(!readFileSync('assets/FONT-LICENSE.txt','utf8').trim())throw Error('Release blocked: empty font license');
 rmSync('dist',{recursive:true,force:true});mkdirSync('dist/assets',{recursive:true});
 for(const p of ['index.html','style.css','app.js','config.js','_redirects','_headers','robots.txt','wedding.ics'])copyFileSync(p,'dist/'+p);
-for(const m of [...media,...artwork,...gardenArt,...classicalArt,...textureArt,...brightArt,...pillarArt,...archArt,...whiteGoldArt,...font]){const p='assets/'+m;if(existsSync(p))copyFileSync(p,'dist/'+p);else writeFileSync('dist/'+p,imported.get(p));}
+for(const m of [...media,...artwork,...gardenArt,...classicalArt,...textureArt,...brightArt,...pillarArt,...archArt,...whiteGoldArt,...whiteFlowerArt,...font]){const p='assets/'+m;if(existsSync(p))copyFileSync(p,'dist/'+p);else writeFileSync('dist/'+p,imported.get(p));}
 if(existsSync('assets/music.mp3'))copyFileSync('assets/music.mp3','dist/assets/music.mp3');
 console.log('Static wedding release built. Complete content and live-browser checks before sharing guest links.');

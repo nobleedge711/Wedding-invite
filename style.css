@@ -868,3 +868,45 @@ body.invitation-view{background:#fffefa;color:var(--ink)}
  .invitation-view #functionPage .arch-date .date-number{font-size:clamp(54px,11dvh,88px)}
  .invitation-view #functionPage .arch-date .month{font-size:clamp(21px,3.7dvh,28px)}
 }
+
+/* Supplied white rose border on opening, names and closing pages only. */
+.invitation-view #blessings .classical-backdrop,
+.invitation-view #couplePage .couple-floral-backdrop,
+.invitation-view #closingPage .white-floral-backdrop{
+ position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background:transparent url('/assets/white-floral-border.jpg') center center/100% 100% no-repeat;
+ mix-blend-mode:multiply;
+}
+.invitation-view #blessings .classical-backdrop::after,
+.invitation-view #couplePage .couple-floral-backdrop::before,
+.invitation-view #couplePage .couple-floral-backdrop::after{display:none;content:none}
+.invitation-view #blessings.religious.invitation-page,
+.invitation-view #couplePage,
+.invitation-view #closingPage{
+ padding-top:max(clamp(80px,15dvh,155px),env(safe-area-inset-top));
+ padding-bottom:max(clamp(80px,15dvh,155px),env(safe-area-inset-bottom));
+}
+.invitation-view #closingPage .host-names .host-name{
+ font-size:clamp(29px,7.7vw,48px);
+ line-height:1.5;
+ max-width:100%;
+ white-space:normal;
+ overflow-wrap:normal;
+}
+.invitation-view #closingPage .host-flourish{display:none}
+.invitation-view #closingPage .host-divider{margin:7px auto}
+.invitation-view #closingPage .closing-monogram{max-height:17dvh;margin:0 auto 10px}
+@media(min-width:800px){
+ .invitation-view #blessings .classical-backdrop,
+ .invitation-view #couplePage .couple-floral-backdrop,
+ .invitation-view #closingPage .white-floral-backdrop{
+  background-size:min(100%,calc(100dvh * .563)) 100%;
+ }
+}
+@media(max-height:690px){
+ .invitation-view #blessings.religious.invitation-page,
+ .invitation-view #couplePage,
+ .invitation-view #closingPage{padding-top:max(13.5dvh,env(safe-area-inset-top));padding-bottom:max(13.5dvh,env(safe-area-inset-bottom))}
+ .invitation-view #closingPage .host-names .host-name{font-size:clamp(26px,7vw,39px);line-height:1.42}
+ .invitation-view #closingPage .closing-monogram{max-height:15dvh}
+}
