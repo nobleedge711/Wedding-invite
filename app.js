@@ -16,8 +16,8 @@ const admin=(action,data={})=>rpc('wedding_admin',{p_action:action,p_data:data},
 function show(id,visible){$(id).hidden=!visible}
 function petals(n=34,closing=false){
  if(reduced)return;
- const layer=$('petals');for(let i=0;i<n;i++){const p=document.createElement('i');p.className='petal';const angle=Math.random()*Math.PI*2,r=90+Math.random()*Math.max(innerWidth,innerHeight)*.7;
- p.style.setProperty('--x',Math.cos(angle)*r+'px');p.style.setProperty('--y',Math.sin(angle)*r+'px');p.style.setProperty('--spin',Math.random()*720-360+'deg');p.style.setProperty('--duration',2.5+Math.random()*2+'s');p.style.setProperty('--delay',Math.random()*.65+'s');if(closing){p.style.top='0';p.style.left=Math.random()*100+'%';}layer.append(p);p.addEventListener('animationend',()=>p.remove(),{once:true});}
+ const layer=$('petals');if(!layer)return;for(let i=0;i<n;i++){const p=document.createElement('i');p.className='petal';const angle=Math.random()*Math.PI*2,r=90+Math.random()*Math.max(innerWidth,innerHeight)*.7;
+ p.style.setProperty('--petal-w',(12+Math.random()*13)+'px');p.style.setProperty('--x',Math.cos(angle)*r+'px');p.style.setProperty('--y',Math.sin(angle)*r+'px');p.style.setProperty('--spin',Math.random()*720-360+'deg');p.style.setProperty('--duration',2.5+Math.random()*2+'s');p.style.setProperty('--delay',Math.random()*.65+'s');if(closing){p.style.top='0';p.style.left=Math.random()*100+'%';}layer.append(p);p.addEventListener('animationend',()=>p.remove(),{once:true});}
 }
 async function loadFont(){try{const f=await document.fonts.load('24px "Kanz-al-Marjaan"');if(!f.length)throw Error();}catch(e){document.documentElement.classList.add('font-missing');const p=document.createElement('div');p.className='font-warning';p.textContent='The Arabic font could not load. Please reload your invitation.';$('letter').prepend(p);}}
 function calendar(){
@@ -67,10 +67,10 @@ function updateGreeting(){
 }
 async function invitation(){
  guest=await loadInvitationGuest(false);
- root.replaceChildren($('invitation').content.cloneNode(true));updateGreeting();renderRsvp();calendar();loadFont();
+ document.body.classList.add('invitation-view');root.replaceChildren($('invitation').content.cloneNode(true));updateGreeting();renderRsvp();calendar();loadFont();
  $('open').onclick=async()=>{if(busy)return;busy=true;$('open').disabled=true;guest=await loadInvitationGuest(true);
- updateGreeting();show('letter',true);renderRsvp();$('envelope').classList.add('opening');petals();if(C.music){music=new Audio(C.music);music.loop=true;music.play().catch(()=>{});show('musicToggle',true);$('musicToggle').onclick=()=>{if(music.paused){music.play().catch(()=>{});$('musicToggle').dataset.muted='false';$('musicToggle').ariaLabel='Mute music';}else{music.pause();$('musicToggle').dataset.muted='true';$('musicToggle').ariaLabel='Unmute music';}};}
- observe();setTimeout(()=>{$('envelope').remove();$('guestGreeting').focus({preventScroll:true});},reduced?0:2000);busy=false;};
+ updateGreeting();show('letter',true);renderRsvp();$('envelope').classList.add('opening');if(!reduced)setTimeout(()=>petals(28),680);if(C.music){music=new Audio(C.music);music.loop=true;music.play().catch(()=>{});show('musicToggle',true);$('musicToggle').onclick=()=>{if(music.paused){music.play().catch(()=>{});$('musicToggle').dataset.muted='false';$('musicToggle').ariaLabel='Mute music';}else{music.pause();$('musicToggle').dataset.muted='true';$('musicToggle').ariaLabel='Unmute music';}};}
+ observe();setTimeout(()=>{$('envelope').remove();$('guestGreeting').focus({preventScroll:true});},reduced?0:2550);busy=false;};
 }
 function stats(data){const a=data.filter(x=>!x.revoked),accepted=a.filter(x=>x.status==='accepted'),declined=a.filter(x=>x.status==='declined'),pending=a.filter(x=>x.status==='pending'),sum=(r,k)=>r.reduce((v,x)=>v+Number(x[k]||0),0);
  return [['Invited families',a.length],['Allocated guests',sum(a,'allocated')],['Confirmed families',accepted.length],['Confirmed guests',sum(accepted,'attending')],['Declined families',declined.length],['Guests not attending',sum(accepted,'allocated')-sum(accepted,'attending')+sum(declined,'allocated')],['Pending families',pending.length],['Pending allocated',sum(pending,'allocated')],['Response percentage',a.length?Math.round(100*(a.length-pending.length)/a.length)+'%':'0%']];}
