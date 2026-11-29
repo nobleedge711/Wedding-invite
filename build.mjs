@@ -1,7 +1,7 @@
 import {existsSync, mkdirSync, copyFileSync, readFileSync, writeFileSync, rmSync} from 'node:fs';
 import {inflateRawSync} from 'node:zlib';
 const media=['paper.webp','bride.webp','groom.webp','monogram.webp','religious.webp','venue.jpg','venue.mp4'];
-const font=['kanz-al-marjaan.ttf','FONT-LICENSE.txt','cormorant-regular.woff2','cormorant-italic.woff2','CORMORANT-LICENSE.txt','botanical.svg','host-flourish.svg'];
+const font=['kanz-al-marjaan.ttf','FONT-LICENSE.txt','cormorant-regular.woff2','cormorant-italic.woff2','CORMORANT-LICENSE.txt','botanical.svg','host-flourish.svg','garden-corner.svg','garden-sprig.svg'];
 const archive='wedding-media.zip';
 const artwork=['envelope-texture.jpg','bride.svg','groom.svg'];
 const artworkArchive='wedding-artwork.zip';
@@ -40,7 +40,7 @@ if(missingFont.length)throw Error('Release blocked: missing approved Kanz-al-Mar
 const fontBytes=readFileSync('assets/kanz-al-marjaan.ttf');if(fontBytes.length<48||fontBytes.readUInt32BE(0)!==0x00010000)throw Error('Release blocked: invalid TrueType font');
 if(!readFileSync('assets/FONT-LICENSE.txt','utf8').trim())throw Error('Release blocked: empty font license');
 rmSync('dist',{recursive:true,force:true});mkdirSync('dist/assets',{recursive:true});
-for(const p of ['index.html','style.css','app.js','config.js','_redirects','_headers','robots.txt'])copyFileSync(p,'dist/'+p);
+for(const p of ['index.html','style.css','app.js','config.js','_redirects','_headers','robots.txt','wedding.ics'])copyFileSync(p,'dist/'+p);
 for(const m of [...media,...artwork,...font]){const p='assets/'+m;if(existsSync(p))copyFileSync(p,'dist/'+p);else writeFileSync('dist/'+p,imported.get(p));}
 if(existsSync('assets/music.mp3'))copyFileSync('assets/music.mp3','dist/assets/music.mp3');
 console.log('Static wedding release built. Complete content and live-browser checks before sharing guest links.');

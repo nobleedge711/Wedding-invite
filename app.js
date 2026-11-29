@@ -14,22 +14,15 @@ async function request(route,body,auth=false){
 const rpc=(name,body,auth=false)=>request('/rest/v1/rpc/'+name,body,auth);
 const admin=(action,data={})=>rpc('wedding_admin',{p_action:action,p_data:data},true);
 function show(id,visible){$(id).hidden=!visible}
-function petals(n=82,closing=false){
- if(reduced)return;
- const layer=$('petals');if(!layer)return;for(let i=0;i<n;i++){const p=document.createElement('i');p.className='petal';const angle=Math.random()*Math.PI*2,r=90+Math.random()*Math.max(innerWidth,innerHeight)*.7;
- p.style.setProperty('--petal-w',(16+Math.random()*19)+'px');p.style.setProperty('--x',Math.cos(angle)*r+'px');p.style.setProperty('--y',Math.sin(angle)*r+'px');p.style.setProperty('--spin',Math.random()*720-360+'deg');p.style.setProperty('--duration',3.2+Math.random()*2.4+'s');p.style.setProperty('--delay',Math.random()*1.1+'s');if(closing){p.style.top='0';p.style.left=Math.random()*100+'%';}layer.append(p);p.addEventListener('animationend',()=>p.remove(),{once:true});}
-}
 async function loadFont(){try{const f=await document.fonts.load('24px "Kanz-al-Marjaan"');if(!f.length)throw Error();}catch(e){document.documentElement.classList.add('font-missing');const p=document.createElement('div');p.className='font-warning';p.textContent='The Arabic font could not load. Please reload your invitation.';$('letter').prepend(p);}}
-function calendar(){
- const venue='Hatemi Retreats, Zainee Baugh, Lonavala, Maharashtra, India';
- const description='Darees & Paranwanu — Khadijah & Qutubuddin. Start 1 PM IST; end time not specified. https://maps.app.goo.gl/Fog3jcmgD3iV9pnt9';
- const title='Darees & Paranwanu — Khadijah & Qutubuddin';
- // Google requires a start/end pair for timed events. Identical timestamps represent start only; no duration is asserted.
- $('googleCalendar').href='https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:title,dates:'20270114T073000Z/20270114T073000Z',ctz:'Asia/Kolkata',location:venue,details:description});
- $('calendar').onclick=()=>show('calendarOptions',$('calendarOptions').hidden);
- $('ics').onclick=()=>{const escapeICS=s=>s.replace(/\\/g,'\\\\').replace(/,/g,'\\,').replace(/;/g,'\\;').replace(/\n/g,'\\n');
- download('wedding.ics',['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Wedding Invitation//EN','CALSCALE:GREGORIAN','BEGIN:VEVENT','UID:darees-20270114@khadijah-qutubuddin','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,''),'DTSTART:20270114T073000Z','SUMMARY:'+escapeICS(title),'LOCATION:'+escapeICS(venue),'DESCRIPTION:'+escapeICS(description),'END:VEVENT','END:VCALENDAR',''].join('\r\n'),'text/calendar;charset=utf-8');};
+function calendarTarget(device={}){
+ const ua=String(device.userAgent||''),platform=String(device.platform||''),hint=String(device.userAgentData?.platform||'');
+ const android=/Android/i.test(ua+' '+hint);
+ const apple=!android&&(/iPhone|iPad|iPod|Macintosh|Mac OS X/i.test(ua)||/Mac|iPhone|iPad|iPod/i.test(platform+' '+hint));
+ if(apple)return {provider:'apple',href:'/wedding.ics'};
+ return {provider:'google',href:'https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:'Darees & Paranwanu — Khadijah & Qutubuddin',dates:'20270114T073000Z/20270114T073000Z',ctz:'Asia/Kolkata',location:'Hatemi Retreats, Zainee Baugh, Lonavala, Maharashtra, India',details:'Start 1 PM IST; end time not specified. https://maps.app.goo.gl/Fog3jcmgD3iV9pnt9'})};
 }
+function calendar(){ $('calendar').href=calendarTarget(navigator).href; }
 function download(name,content,type){const u=URL.createObjectURL(new Blob([content],{type}));const a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);}
 function renderRsvp(){
  const box=$('rsvpBody');box.replaceChildren();
@@ -51,27 +44,27 @@ function populatePetalCurtains(){
  if(reduced)return;
  for(const curtain of document.querySelectorAll('.petal-curtain')){
   const fragment=document.createDocumentFragment();
-  for(let i=0;i<48;i++){
+  const total=60;
+  for(let i=0;i<total;i++){
    const p=document.createElement('i');p.className='falling-petal';
-   p.style.setProperty('--start',((i*100/48)+Math.random()*2)+'%');
-   p.style.setProperty('--width',(12+Math.random()*19)+'px');
+   p.style.setProperty('--start',((i*100/total)+Math.random()*1.65)+'%');
+   p.style.setProperty('--width',(13+Math.random()*19)+'px');
    p.style.setProperty('--drift',(-80+Math.random()*160)+'px');
    p.style.setProperty('--turn',(-280+Math.random()*560)+'deg');
-   const duration=6+Math.random()*7;
+   const duration=6.5+Math.random()*6.5;
    p.style.setProperty('--duration',duration+'s');
    p.style.setProperty('--delay',(-Math.random()*duration)+'s');fragment.append(p);
   }curtain.append(fragment);
  }
 }
 function observe(){
- const video=$('venueVideo'),letter=$('letter');let videoVisible=false,closedPetals=false;
+ const video=$('venueVideo'),letter=$('letter');let videoVisible=false;
  const syncVideo=()=>{if(videoVisible&&!document.hidden){if(!video.getAttribute('src'))video.src=video.dataset.src;video.muted=true;video.play().catch(()=>{});}else video.pause();};
  if(!('IntersectionObserver' in window)){document.querySelectorAll('.reveal').forEach(e=>e.classList.add('visible'));videoVisible=true;syncVideo();return;}
  const observer=new IntersectionObserver(entries=>entries.forEach(e=>{
   const visible=e.isIntersecting&&e.intersectionRatio>=.35;
   if(e.target===video){videoVisible=visible;syncVideo();return;}
-  if(e.target.classList.contains('name-page'))e.target.classList.toggle('petals-active',visible);
-  if(e.isIntersecting){e.target.classList.add('visible');if(e.target.classList.contains('closing')&&!closedPetals){closedPetals=true;petals(42,true);}}
+  if(e.isIntersecting)e.target.classList.add('visible');
  }),{root:letter,threshold:[0,.15,.35,.65]});
  document.querySelectorAll('.reveal').forEach(e=>observer.observe(e));observer.observe(video);
  document.addEventListener('visibilitychange',()=>{syncVideo();document.body.classList.toggle('pause-petals',document.hidden);if(document.hidden){if(music)music.pause();}else if(music&&$('musicToggle').dataset.muted!=='true')music.play().catch(()=>{});});
@@ -88,9 +81,9 @@ function updateGreeting(){
 }
 async function invitation(){
  guest=await loadInvitationGuest(false);
- document.body.classList.add('invitation-view');root.replaceChildren($('invitation').content.cloneNode(true));updateGreeting();renderRsvp();calendar();loadFont();populatePetalCurtains();const go=id=>$(id).scrollIntoView({behavior:reduced?'instant':'smooth',block:'start'});$('continueInvitation').onclick=()=>go('bridePage');document.querySelectorAll('.next-page').forEach(button=>button.onclick=()=>go(button.dataset.next));
+ document.body.classList.add('invitation-view');root.replaceChildren($('invitation').content.cloneNode(true));updateGreeting();renderRsvp();calendar();loadFont();populatePetalCurtains();const go=id=>$(id).scrollIntoView({behavior:reduced?'instant':'smooth',block:'start'});$('continueInvitation').onclick=()=>go('couplePage');document.querySelectorAll('.next-page').forEach(button=>button.onclick=()=>go(button.dataset.next));
  $('open').onclick=async()=>{if(busy)return;busy=true;$('open').disabled=true;guest=await loadInvitationGuest(true);
- updateGreeting();show('letter',true);renderRsvp();$('envelope').classList.add('opening');if(!reduced)setTimeout(()=>petals(86),420);if(C.music){music=new Audio(C.music);music.loop=true;music.play().catch(()=>{});show('musicToggle',true);$('musicToggle').onclick=()=>{if(music.paused){music.play().catch(()=>{});$('musicToggle').dataset.muted='false';$('musicToggle').ariaLabel='Mute music';}else{music.pause();$('musicToggle').dataset.muted='true';$('musicToggle').ariaLabel='Unmute music';}};}
+ updateGreeting();show('letter',true);renderRsvp();$('envelope').classList.add('opening');if(C.music){music=new Audio(C.music);music.loop=true;music.play().catch(()=>{});show('musicToggle',true);$('musicToggle').onclick=()=>{if(music.paused){music.play().catch(()=>{});$('musicToggle').dataset.muted='false';$('musicToggle').ariaLabel='Mute music';}else{music.pause();$('musicToggle').dataset.muted='true';$('musicToggle').ariaLabel='Unmute music';}};}
  observe();setTimeout(()=>{$('envelope').remove();$('guestGreeting').focus({preventScroll:true});},reduced?0:2650);busy=false;};
 }
 function stats(data){const a=data.filter(x=>!x.revoked),accepted=a.filter(x=>x.status==='accepted'),declined=a.filter(x=>x.status==='declined'),pending=a.filter(x=>x.status==='pending'),sum=(r,k)=>r.reduce((v,x)=>v+Number(x[k]||0),0);

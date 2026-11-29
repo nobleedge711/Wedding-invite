@@ -1,0 +1,14 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Wedding Invitation//EN
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:darees-20270114@khadijah-qutubuddin
+DTSTAMP:20261129T000000Z
+DTSTART:20270114T073000Z
+SUMMARY:Darees & Paranwanu — Khadijah & Qutubuddin
+LOCATION:Hatemi Retreats\, Zainee Baugh\, Lonavala\, Maharashtra\, India
+DESCRIPTION:Start 1 PM IST\; end time not specified.
+URL:https://maps.app.goo.gl/Fog3jcmgD3iV9pnt9
+END:VEVENT
+END:VCALENDAR

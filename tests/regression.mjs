@@ -16,12 +16,12 @@ async function runRegression(app, html) {
  const sheet=files['xl/worksheets/sheet1.xml'];
  check('XLSX preserves Arabic, XML escapes, numeric counts and formula-like text',sheet.includes('خديجة &amp; Family')&&sheet.includes('<c r="B2"><v>4</v></c>')&&sheet.includes('<c r="C2"><v>2</v></c>')&&sheet.includes('t="inlineStr"><is><t xml:space="preserve">=SUM(A1:A2)</t>')&&!sheet.includes('<f>'));
  check('XLSX workbook and worksheet relationships',files['_rels/.rels'].includes('Target="xl/workbook.xml"')&&files['xl/_rels/workbook.xml.rels'].includes('Target="worksheets/sheet1.xml"'));
- const elements={};const get=id=>elements[id]??(elements[id]={hidden:true});
- let ics;const Params=class{constructor(obj){this.obj=obj;}toString(){return Object.entries(this.obj).map(([k,v])=>encodeURIComponent(k)+'='+encodeURIComponent(v)).join('&');}};
- const cal=new Function('$','show','download','URLSearchParams',section('function calendar()','function download')+';calendar();');
- cal(get,(id,visible)=>get(id).hidden=!visible,(name,data,type)=>{ics={name,data,type};},Params);
- get('ics').onclick();get('calendar').onclick();
- check('Calendar time uses 07:30 UTC = 13:00 IST; no invented ICS end',ics.name==='wedding.ics'&&ics.data.includes('DTSTART:20270114T073000Z')&&!ics.data.includes('DTEND:')&&decodeURIComponent(get('googleCalendar').href).includes('ctz=Asia/Kolkata')&&get('calendarOptions').hidden===false);
+ const Params=class{constructor(o){this.o=o;}toString(){return Object.entries(this.o).map(([k,v])=>encodeURIComponent(k)+'='+encodeURIComponent(v)).join('&');}};
+ const calFn=new Function('URLSearchParams',section('function calendarTarget(','function download(')+';return calendarTarget;')(Params);
+ const google=calFn({userAgent:'Mozilla Android 14 Samsung',platform:'Linux armv8l'}),apple=calFn({userAgent:'Mozilla iPhone OS 18_1',platform:'iPhone'}),ipad=calFn({userAgent:'Mozilla Macintosh Intel Mac OS X',platform:'MacIntel',maxTouchPoints:5}),mac=calFn({userAgent:'Macintosh',platform:'MacIntel'}),windows=calFn({userAgent:'Windows NT',platform:'Win32'}),hintAndroid=calFn({userAgent:'Mozilla',userAgentData:{platform:'Android'}});
+ check('Android and Windows open Google Calendar directly',google.provider==='google'&&windows.provider==='google'&&hintAndroid.provider==='google'&&google.href.startsWith('https://calendar.google.com/calendar/render?'));
+ check('iPhone, iPad desktop mode and Mac use Apple-compatible ICS',[apple,ipad,mac].every(x=>x.provider==='apple'&&x.href==='/wedding.ics'));
+ check('Calendar time uses 07:30 UTC = 13:00 IST; no selection menu',decodeURIComponent(google.href).includes('20270114T073000Z/20270114T073000Z')&&decodeURIComponent(google.href).includes('ctz=Asia/Kolkata')&&!html.includes('id="calendarOptions"'));
  const makeRsvp=(initial,preview=true)=>{
   const el={};let options=[],calls=[],closeFn=null;
   const get=id=>el[id]??(el[id]={hidden:true,disabled:false,innerHTML:'',textContent:'',value:'1',add(o){options.push(o);},replaceChildren(){options=[];this.innerHTML='';this.textContent='';}});
@@ -64,14 +64,17 @@ async function runRegression(app, html) {
  const unavailable=await resolve('b'.repeat(64),async()=>{throw Error('Network failure');})(false);
  check('Failed guest lookup cannot enable RSVP',unavailable.allocated===0&&unavailable.reason==='unavailable');
  check('Guest media and privacy markup',html.includes('muted loop playsinline preload="none"')&&html.includes('noindex,nofollow,noarchive')&&html.includes('name="referrer" content="no-referrer"')&&html.includes('https://maps.app.goo.gl/Fog3jcmgD3iV9pnt9')&&!/countdown/i.test(html));
- check('Guest design keeps all interactive IDs exactly once', ['envelope','open','letter','guestGreeting','venueVideo','calendar','calendarOptions','googleCalendar','ics','rsvpBody','rsvpError','musicToggle','confirm','confirmText'].every(id=>(html.match(new RegExp('id="'+id+'"','g'))||[]).length===1));
- check('Opening sequence and original art preserved',html.includes('letter-insert')&&html.includes('wax-imprint')&&html.includes('/assets/monogram.webp')&&html.includes('/assets/bride.svg')&&html.includes('/assets/groom.svg')&&html.includes('/assets/religious.webp')&&app.includes('petals(86)'));
+ check('Guest design keeps all interactive IDs exactly once', ['envelope','open','letter','guestGreeting','venueVideo','calendar','rsvpBody','rsvpError','musicToggle','confirm','confirmText'].every(id=>(html.match(new RegExp('id="'+id+'"','g'))||[]).length===1));
+ check('Opening sequence and original art preserved',html.includes('letter-insert')&&html.includes('wax-imprint')&&html.includes('/assets/monogram.webp')&&html.includes('/assets/bride.svg')&&html.includes('/assets/groom.svg')&&html.includes('/assets/religious.webp')&&app.includes('populatePetalCurtains()'));
  check('Guest-only styles activated without changing admin',app.includes("document.body.classList.add('invitation-view')")&&app.includes("if(path==='/admin')return login()"));
  check('Scroll cue never changes the private invitation URL fragment',html.includes('id="continueInvitation"')&&!html.includes('href="#blessings"')&&app.includes("const go=id=>$(id).scrollIntoView"));
  check('Cover removed; first invitation page greets public or personalized guest',!html.includes('cover-title')&&!html.includes('guestIntro')&&html.indexOf('id="guestGreeting"')<html.indexOf('/assets/religious.webp')&&app.includes("guest.public_view?'Dear Guest':'Dear '+guest.guest_name"));
- check('Seven invitation pages in exact requested order',['blessings','bridePage','groomPage','functionPage','venue','rsvp','closingPage'].every((id,i,ids)=>html.includes('id="'+id+'"')&&(!i||html.indexOf('id="'+id+'"')>html.indexOf('id="'+ids[i-1]+'"'))));
- check('New wallpaper only, vector names, royal arch, open RSVP and host flourishes',html.includes('/assets/envelope-texture.jpg')&&!html.includes('/assets/paper.webp')&&html.includes('royal-arch')&&html.includes('arch-lines')&&html.includes('rsvp-flourish')&&html.includes('host-flourish')&&!html.includes('closing-frame'));
- check('Continuous petals populated on both names pages', (html.match(/class="petal-curtain"/g)||[]).length===2&&app.includes('i<48')&&app.includes("classList.toggle('petals-active',visible)"));
+ check('Six invitation pages in exact requested order',['blessings','couplePage','functionPage','venue','rsvp','closingPage'].every((id,i,ids)=>html.includes('id="'+id+'"')&&(!i||html.indexOf('id="'+id+'"')>html.indexOf('id="'+ids[i-1]+'"'))));
+ check('New wallpaper only, vector names, royal arch, open RSVP and host flourishes',html.includes('/assets/envelope-texture.jpg')&&!html.includes('/assets/paper.webp')&&html.includes('royal-arch')&&html.includes('arch-lines')&&html.includes('garden-sprig garden-top')&&html.includes('host-flourish')&&!html.includes('closing-frame'));
+ check('Continuous petals on blessings and combined names only', (html.match(/class="petal-curtain"/g)||[]).length===2&&app.includes('const total=60')&&!app.includes('petals-active')&&!app.includes('closedPetals')&&!html.slice(html.indexOf('id="closingPage"')).includes('petal-curtain'));
+ check('Both SVG names appear on one page with connecting wording',html.slice(html.indexOf('id="couplePage"'),html.indexOf('id="functionPage"')).includes('/assets/bride.svg')&&html.slice(html.indexOf('id="couplePage"'),html.indexOf('id="functionPage"')).includes('/assets/groom.svg')&&html.includes('في شادي مع')&&!html.includes('id="bridePage"')&&!html.includes('id="groomPage"'));
+ check('Venue uses explicitly styled numeric time',html.includes('class="venue-time-digits">1:00</span>'));
+ check('Rich floral art across stationery pages',(html.match(/class="garden-corner/g)||[]).length>=8);
  return results;
 }
 const results=await runRegression(readFileSync('app.js','utf8'),readFileSync('index.html','utf8'));
