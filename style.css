@@ -919,7 +919,7 @@ body.invitation-view{background:#fffefa;color:var(--ink)}
 .invitation-view .wax{transition:opacity .95s .22s cubic-bezier(.42,0,.58,1)}
 .invitation-view .envelope.opening .wax{opacity:0}
 .invitation-view #blessings,.invitation-view #couplePage,.invitation-view #functionPage,.invitation-view #rsvp,.invitation-view #closingPage{background:#faf9f6}
-.invitation-view .soft-embossed-paper{position:absolute;inset:0;pointer-events:none;z-index:-2;background:linear-gradient(#00000014,#00000014),url('/assets/white-embossed-texture.jpg') center/cover no-repeat;transform:none}
+.invitation-view .soft-embossed-paper{position:absolute;inset:0;pointer-events:none;z-index:-2;background:linear-gradient(#00000026,#00000026),url('/assets/white-embossed-texture.jpg') center/cover no-repeat;transform:none}
 .invitation-view #functionPage .white-floral-backdrop{position:absolute;inset:0;z-index:-1;pointer-events:none;background:transparent url('/assets/white-floral-border.jpg') center/100% 100% no-repeat;mix-blend-mode:multiply}
 .invitation-view #functionPage{padding-top:max(clamp(80px,15dvh,155px),env(safe-area-inset-top));padding-bottom:max(clamp(80px,15dvh,155px),env(safe-area-inset-bottom));padding-inline:clamp(20px,7vw,70px);justify-content:center}
 .invitation-view #functionPage .arch-composition{width:min(100%,520px);max-width:100%;background:none;border:0;outline:0}
