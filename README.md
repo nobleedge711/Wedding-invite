@@ -46,3 +46,6 @@ Upload wedding-classical-art.zip to the repository root. The archive contains th
 
 ## Final floral texture revision
 Upload wedding-pink-texture.zip in the repository root, keeping all previous media ZIPs. Opening page gates have a wider background crop and higher religious content. The event, RSVP and closing pages use the exact supplied pink floral texture. Closing Arabic salutation and host names are enlarged and logo reduced; existing lower flowers and all animations, calendar and RSVP behavior are unchanged. Confirm actual rendering on mobile before distributing personalized links.
+
+## Bright floral revision
+Upload wedding-bright-floral.zip in the repository root alongside all previous ZIPs. Opening page uses supplied bright hanging and lower floral artwork over the pink texture; brighter gold wax emblem and rose petals; updated closing message. Original closing lower floral composition, guest and RSVP logic remain intact. Verify actual rendering on a phone before distributing guest links.

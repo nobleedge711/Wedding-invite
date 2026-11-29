@@ -11,6 +11,8 @@ const classicalArt=['classical-garden.jpg'];
 const classicalArchive='wedding-classical-art.zip';
 const textureArt=['pink-floral-texture.jpg'];
 const textureArchive='wedding-pink-texture.zip';
+const brightArt=['bright-floral-top.webp','bright-floral-bottom.webp'];
+const brightArchive='wedding-bright-floral.zip';
 const maxFile=24*1024*1024;
 function crc32(bytes){let c=0xffffffff;for(const byte of bytes){c^=byte;for(let i=0;i<8;i++)c=(c>>>1)^((c&1)?0xedb88320:0);}return (c^0xffffffff)>>>0;}
 function unpackMedia(file,allowed=media){
@@ -39,6 +41,9 @@ if(existsSync(artworkArchive))for(const [name,bytes] of unpackMedia(artworkArchi
 if(existsSync(gardenArchive))for(const [name,bytes] of unpackMedia(gardenArchive,gardenArt))imported.set(name,bytes);
 if(existsSync(classicalArchive))for(const [name,bytes] of unpackMedia(classicalArchive,classicalArt))imported.set(name,bytes);
 if(existsSync(textureArchive))for(const [name,bytes] of unpackMedia(textureArchive,textureArt))imported.set(name,bytes);
+if(existsSync(brightArchive))for(const [name,bytes] of unpackMedia(brightArchive,brightArt))imported.set(name,bytes);
+const missingBright=brightArt.filter(m=>!existsSync('assets/'+m)&&!imported.has('assets/'+m));
+if(missingBright.length)throw Error('Bright floral edition requires wedding-bright-floral.zip in repository root: '+missingBright.join(', '));
 const missingTexture=textureArt.filter(m=>!existsSync('assets/'+m)&&!imported.has('assets/'+m));
 if(missingTexture.length)throw Error('Final floral edition requires wedding-pink-texture.zip in repository root: '+missingTexture.join(', '));
 const missingClassical=classicalArt.filter(m=>!existsSync('assets/'+m)&&!imported.has('assets/'+m));
@@ -56,6 +61,6 @@ const fontBytes=readFileSync('assets/kanz-al-marjaan.ttf');if(fontBytes.length<4
 if(!readFileSync('assets/FONT-LICENSE.txt','utf8').trim())throw Error('Release blocked: empty font license');
 rmSync('dist',{recursive:true,force:true});mkdirSync('dist/assets',{recursive:true});
 for(const p of ['index.html','style.css','app.js','config.js','_redirects','_headers','robots.txt','wedding.ics'])copyFileSync(p,'dist/'+p);
-for(const m of [...media,...artwork,...gardenArt,...classicalArt,...textureArt,...font]){const p='assets/'+m;if(existsSync(p))copyFileSync(p,'dist/'+p);else writeFileSync('dist/'+p,imported.get(p));}
+for(const m of [...media,...artwork,...gardenArt,...classicalArt,...textureArt,...brightArt,...font]){const p='assets/'+m;if(existsSync(p))copyFileSync(p,'dist/'+p);else writeFileSync('dist/'+p,imported.get(p));}
 if(existsSync('assets/music.mp3'))copyFileSync('assets/music.mp3','dist/assets/music.mp3');
 console.log('Static wedding release built. Complete content and live-browser checks before sharing guest links.');

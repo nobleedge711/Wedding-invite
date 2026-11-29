@@ -518,3 +518,62 @@ body.invitation-view{margin:0;width:100%;height:100dvh;overflow:hidden;backgroun
   background-size:max(100%,calc(100dvh * .85)) 100%;
  }
 }
+
+/* Bright floral edition — exact supplied floral borders, cleaned and colour-enhanced. */
+.invitation-view .stationery.invitation-page{
+ background:radial-gradient(ellipse at 50% 40%,#fffefd 0%,#fff9f5 68%,#fcebee 100%);
+}
+.invitation-view #blessings{background:#fff9fa}
+.invitation-view #blessings .classical-backdrop{
+ background-color:#fff8f9;
+ background-image:url('/assets/bright-floral-top.webp'),url('/assets/bright-floral-bottom.webp'),url('/assets/pink-floral-texture.jpg');
+ background-position:center top,center bottom,center center;
+ background-size:100% clamp(85px,19dvh,205px),100% clamp(62px,13dvh,145px),cover;
+ background-repeat:no-repeat;
+}
+.invitation-view #blessings.religious.invitation-page{
+ justify-content:center;
+ padding-top:max(clamp(90px,19dvh,205px),env(safe-area-inset-top));
+ padding-bottom:max(clamp(70px,14dvh,150px),env(safe-area-inset-bottom));
+}
+.invitation-view #blessings .religious-sheet{gap:clamp(12px,2.4dvh,24px)}
+.invitation-view #blessings .religious-content{max-width:min(740px,calc(100dvh * .56))}
+.invitation-view #blessings .religious-sheet img{max-width:100%}
+.invitation-view #functionPage,
+.invitation-view #rsvp,
+.invitation-view #closingPage{
+ background:#fff7f8 url('/assets/pink-floral-texture.jpg') center center/cover no-repeat;
+}
+.invitation-view .classical-floral-edge{filter:saturate(1.36) brightness(1.08);opacity:1}
+.invitation-view .wax{
+ background:radial-gradient(ellipse at 35% 22%,#c89952 0%,#aa7736 49%,#895a28 79%,#70421c 100%);
+ box-shadow:0 15px 28px -7px #4b342b9a,0 2px 4px #6c5033a6,inset 2px 3px 6px #ffe7a7,inset -3px -5px 6px #765022;
+}
+.invitation-view .wax-imprint{
+ background:linear-gradient(135deg,#fff0a8 0%,#fffbdc 23%,#ffe08a 43%,#f9c75c 59%,#fff2b0 75%,#ffdb79 100%);
+ opacity:1;
+ filter:drop-shadow(0 1px 1px #53300b);
+}
+.invitation-view .gold-foil{
+ color:#a36923;
+ background-image:linear-gradient(115deg,#965618 0%,#c58a35 22%,#e8b85c 32%,#a86520 49%,#e2a64a 68%,#9b5c1c 88%,#b77929 100%);
+ filter:drop-shadow(0 1px 0 #8a501b26);
+}
+.invitation-view .function-composition .date-number{color:#aa712c}
+.invitation-view .rsvp .response-sheet{background:linear-gradient(155deg,#fffefd,#fff8f8);border-color:#cba16e}
+.invitation-view .rsvp .response-sheet h2{color:#a66c29}
+.invitation-view .rsvp #guestGreeting{color:#914467}
+.invitation-view .petal-curtain{opacity:.94}
+.invitation-view .falling-petal{background:radial-gradient(ellipse at 32% 22%,#ffcedc,#ee689a 58%,#bc2d65)}
+.invitation-view .falling-petal:nth-child(4n){background:radial-gradient(ellipse at 30% 18%,#ffd4d0,#f38a9b 55%,#cb4b75)}
+.invitation-view .falling-petal:nth-child(5n){background:radial-gradient(ellipse at 30% 18%,#fdb9d9,#df4f8c 55%,#a92363)}
+@media(min-width:800px){
+ .invitation-view #blessings .classical-backdrop{
+  background-size:min(100%,840px) clamp(110px,20dvh,205px),min(100%,840px) clamp(70px,14dvh,145px),cover;
+ }
+}
+@media(max-height:690px){
+ .invitation-view #blessings.religious.invitation-page{padding-top:clamp(72px,17dvh,120px);padding-bottom:clamp(58px,12dvh,90px)}
+ .invitation-view #blessings .classical-backdrop{background-size:100% clamp(72px,17dvh,120px),100% clamp(58px,12dvh,90px),cover}
+ .invitation-view #blessings .religious-sheet{gap:10px}
+}
