@@ -1,0 +1,56 @@
+import {readFileSync} from 'node:fs';
+async function runRegression(app, html) {
+ const results=[];
+ const check=(name,condition)=>{if(!condition)throw Error(name);results.push(name);};
+ new Function(app);check('JavaScript syntax',true);
+ const section=(start,end)=>{const a=app.indexOf(start),b=app.indexOf(end,a+start.length);if(a<0||b<0)throw Error('Missing source section '+start);return app.slice(a,b);};
+ const statsFn=new Function(section('function stats(data)','const fmtDate')+';return stats;')();
+ const st=Object.fromEntries(statsFn([{allocated:4,attending:2,status:'accepted'},{allocated:3,attending:0,status:'declined'},{allocated:5,attending:0,status:'pending'},{allocated:9,attending:9,status:'accepted',revoked:true}]));
+ check('Partial attendance and family/guest statistics',st['Invited families']===3&&st['Allocated guests']===12&&st['Confirmed guests']===2&&st['Guests not attending']===5&&st['Pending allocated']===5&&st['Response percentage']==='67%');
+ const xlsx=new Function(section('function xlsxWorkbook','function excelExport')+';return xlsxWorkbook;')();
+ const zip=xlsx([['Guest','Allocated','Attending','RSVP','Opened','Responded'],['=SUM(A1:A2)',4,2,'accepted','—','—'],['خديجة & Family',3,0,'pending','—','—']]);
+ const view=new DataView(zip.buffer,zip.byteOffset,zip.byteLength),files={};let p=0;
+ const crc32=bytes=>{let c=0xffffffff;for(const n of bytes){c^=n;for(let i=0;i<8;i++)c=(c>>>1)^((c&1)?0xedb88320:0);}return(c^0xffffffff)>>>0;};
+ while(view.getUint32(p,true)===0x04034b50){const size=view.getUint32(p+18,true),n=view.getUint16(p+26,true),x=view.getUint16(p+28,true),name=String.fromCharCode(...zip.slice(p+30,p+30+n));const d=zip.slice(p+30+n+x,p+30+n+x+size);if(crc32(d)!==view.getUint32(p+14,true))throw Error('ZIP CRC mismatch: '+name);files[name]=decodeURIComponent(Array.from(d,v=>'%'+v.toString(16).padStart(2,'0')).join(''));p+=30+n+x+size;}
+ check('XLSX valid ZIP local and central directory signatures and checksums',Object.keys(files).length===5&&view.getUint32(p,true)===0x02014b50&&view.getUint32(zip.length-22,true)===0x06054b50&&view.getUint16(zip.length-12,true)===5);
+ const sheet=files['xl/worksheets/sheet1.xml'];
+ check('XLSX preserves Arabic, XML escapes, numeric counts and formula-like text',sheet.includes('خديجة &amp; Family')&&sheet.includes('<c r="B2"><v>4</v></c>')&&sheet.includes('<c r="C2"><v>2</v></c>')&&sheet.includes('t="inlineStr"><is><t xml:space="preserve">=SUM(A1:A2)</t>')&&!sheet.includes('<f>'));
+ check('XLSX workbook and worksheet relationships',files['_rels/.rels'].includes('Target="xl/workbook.xml"')&&files['xl/_rels/workbook.xml.rels'].includes('Target="worksheets/sheet1.xml"'));
+ const elements={};const get=id=>elements[id]??(elements[id]={hidden:true});
+ let ics;const Params=class{constructor(obj){this.obj=obj;}toString(){return Object.entries(this.obj).map(([k,v])=>encodeURIComponent(k)+'='+encodeURIComponent(v)).join('&');}};
+ const cal=new Function('$','show','download','URLSearchParams',section('function calendar()','function download')+';calendar();');
+ cal(get,(id,visible)=>get(id).hidden=!visible,(name,data,type)=>{ics={name,data,type};},Params);
+ get('ics').onclick();get('calendar').onclick();
+ check('Calendar time uses 07:30 UTC = 13:00 IST; no invented ICS end',ics.name==='wedding.ics'&&ics.data.includes('DTSTART:20270114T073000Z')&&!ics.data.includes('DTEND:')&&decodeURIComponent(get('googleCalendar').href).includes('ctz=Asia/Kolkata')&&get('calendarOptions').hidden===false);
+ const makeRsvp=(initial,preview=true)=>{
+  const el={};let options=[],calls=[],closeFn=null;
+  const get=id=>el[id]??(el[id]={hidden:true,disabled:false,innerHTML:'',textContent:'',value:'1',add(o){options.push(o);},replaceChildren(){options=[];this.innerHTML='';this.textContent='';}});
+  const form=get('rsvpForm');form.elements={attendance:{value:'accepted'}};
+  const d=get('confirm');d.showModal=()=>{d.open=true;};d.addEventListener=(event,fn)=>{closeFn=fn;};
+  const Option=function(label,value){this.value=value;};
+  const rpc=async(name,body)=>{calls.push({name,body});return {...initial,status:body.p_status,attending:body.p_attending};};
+  const esc=x=>String(x??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const fn=new Function('$','esc','show','rpc','Option','initial','preview','token','let guest=initial,busy=false;'+section('function renderRsvp()','function observe()')+';renderRsvp();return {state:()=>({guest,busy}),renderRsvp};');
+  const state=fn(get,esc,(id,visible)=>get(id).hidden=!visible,rpc,Option,initial,preview,'a'.repeat(64));
+  return {get,state,form,calls,options:()=>options,respond(value){d.returnValue=value;d.open=false;closeFn();}};
+ };
+ const initial={guest_name:'Test & Family',allocated:4,status:'pending',attending:0,closed:false};
+ const accepted=makeRsvp(initial,false);
+ check('RSVP shows only permitted attendance choices',accepted.options().map(o=>o.value).join(',')==='1,2,3,4'&&accepted.get('rsvpBody').innerHTML.includes('Test &amp; Family'));
+ accepted.get('guestCount').value='2';accepted.form.onchange();check('RSVP accepted shows attendee selector',accepted.get('countLabel').hidden===false);
+ const submit=e=>e.form.onsubmit({preventDefault(){}});
+ let a=submit(accepted);await submit(accepted);check('RSVP locks concurrent confirmation dialog',accepted.state.state().busy===true&&accepted.calls.length===0);
+ accepted.respond('cancel');await a;check('Cancel sends no request and unlocks form',accepted.calls.length===0&&!accepted.state.state().busy);
+ a=submit(accepted);accepted.respond('confirm');await a;
+ check('Confirmed partial attendance sends one request and displays recorded response',accepted.calls.length===1&&accepted.calls[0].body.p_attending===2&&accepted.state.state().guest.status==='accepted'&&accepted.get('rsvpBody').innerHTML.includes('2 attending')&&!accepted.get('rsvpBody').innerHTML.includes('rsvpForm'));
+ const decline=makeRsvp(initial,false);decline.form.elements.attendance.value='declined';decline.form.onchange();a=submit(decline);decline.respond('confirm');await a;
+ check('Declined RSVP always sends zero attendees',decline.calls.length===1&&decline.calls[0].body.p_attending===0&&decline.get('rsvpBody').innerHTML.includes('Regretfully declined'));
+ const invalid=makeRsvp(initial,false);invalid.get('guestCount').value='5';await submit(invalid);check('Client rejects attendance exceeding allocation',invalid.calls.length===0&&!invalid.state.state().busy);
+ const closed=makeRsvp({...initial,closed:true});check('Closed RSVP hides form',closed.get('rsvpBody').textContent.includes('closed')&&!closed.get('rsvpBody').innerHTML.includes('rsvpForm'));
+ const prior=makeRsvp({...initial,status:'accepted',attending:3});check('Reopened responded invitation displays recorded count',prior.get('rsvpBody').innerHTML.includes('3 attending')&&!prior.get('rsvpBody').innerHTML.includes('rsvpForm'));
+ check('Guest media and privacy markup',html.includes('muted loop playsinline preload="none"')&&html.includes('noindex,nofollow,noarchive')&&html.includes('name="referrer" content="no-referrer"')&&html.includes('https://maps.app.goo.gl/Fog3jcmgD3iV9pnt9')&&!/countdown/i.test(html));
+ return results;
+}
+const results=await runRegression(readFileSync('app.js','utf8'),readFileSync('index.html','utf8'));
+for(const name of results)console.log('PASS '+name);
+console.log(results.length+' regression checks passed. These are source-level tests with mocked DOM/RPC, not live browser or database tests.');
