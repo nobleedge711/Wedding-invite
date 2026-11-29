@@ -14,10 +14,10 @@ async function request(route,body,auth=false){
 const rpc=(name,body,auth=false)=>request('/rest/v1/rpc/'+name,body,auth);
 const admin=(action,data={})=>rpc('wedding_admin',{p_action:action,p_data:data},true);
 function show(id,visible){$(id).hidden=!visible}
-function petals(n=34,closing=false){
+function petals(n=82,closing=false){
  if(reduced)return;
  const layer=$('petals');if(!layer)return;for(let i=0;i<n;i++){const p=document.createElement('i');p.className='petal';const angle=Math.random()*Math.PI*2,r=90+Math.random()*Math.max(innerWidth,innerHeight)*.7;
- p.style.setProperty('--petal-w',(12+Math.random()*13)+'px');p.style.setProperty('--x',Math.cos(angle)*r+'px');p.style.setProperty('--y',Math.sin(angle)*r+'px');p.style.setProperty('--spin',Math.random()*720-360+'deg');p.style.setProperty('--duration',2.5+Math.random()*2+'s');p.style.setProperty('--delay',Math.random()*.65+'s');if(closing){p.style.top='0';p.style.left=Math.random()*100+'%';}layer.append(p);p.addEventListener('animationend',()=>p.remove(),{once:true});}
+ p.style.setProperty('--petal-w',(16+Math.random()*19)+'px');p.style.setProperty('--x',Math.cos(angle)*r+'px');p.style.setProperty('--y',Math.sin(angle)*r+'px');p.style.setProperty('--spin',Math.random()*720-360+'deg');p.style.setProperty('--duration',3.2+Math.random()*2.4+'s');p.style.setProperty('--delay',Math.random()*1.1+'s');if(closing){p.style.top='0';p.style.left=Math.random()*100+'%';}layer.append(p);p.addEventListener('animationend',()=>p.remove(),{once:true});}
 }
 async function loadFont(){try{const f=await document.fonts.load('24px "Kanz-al-Marjaan"');if(!f.length)throw Error();}catch(e){document.documentElement.classList.add('font-missing');const p=document.createElement('div');p.className='font-warning';p.textContent='The Arabic font could not load. Please reload your invitation.';$('letter').prepend(p);}}
 function calendar(){
@@ -47,12 +47,34 @@ function renderRsvp(){
  catch(e){$('rsvpError').textContent=e.message;try{guest=await rpc('wedding_guest',{p_token:token,p_open:false});renderRsvp();}catch{}}
  finally{busy=false;if($('submitRsvp'))$('submitRsvp').disabled=false;}};
 }
+function populatePetalCurtains(){
+ if(reduced)return;
+ for(const curtain of document.querySelectorAll('.petal-curtain')){
+  const fragment=document.createDocumentFragment();
+  for(let i=0;i<48;i++){
+   const p=document.createElement('i');p.className='falling-petal';
+   p.style.setProperty('--start',((i*100/48)+Math.random()*2)+'%');
+   p.style.setProperty('--width',(12+Math.random()*19)+'px');
+   p.style.setProperty('--drift',(-80+Math.random()*160)+'px');
+   p.style.setProperty('--turn',(-280+Math.random()*560)+'deg');
+   const duration=6+Math.random()*7;
+   p.style.setProperty('--duration',duration+'s');
+   p.style.setProperty('--delay',(-Math.random()*duration)+'s');fragment.append(p);
+  }curtain.append(fragment);
+ }
+}
 function observe(){
- const video=$('venueVideo');let videoVisible=false;
- const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.target===video){videoVisible=e.isIntersecting;if(videoVisible&&!document.hidden){if(!video.getAttribute('src'))video.src=video.dataset.src;video.muted=true;video.play().catch(()=>{});}else video.pause();}else if(e.isIntersecting){e.target.classList.add('visible');if(e.target.classList.contains('closing'))petals(10,true);observer.unobserve(e.target);}}),{threshold:.15});
- if(!reduced)document.documentElement.classList.add('motion');
+ const video=$('venueVideo'),letter=$('letter');let videoVisible=false,closedPetals=false;
+ const syncVideo=()=>{if(videoVisible&&!document.hidden){if(!video.getAttribute('src'))video.src=video.dataset.src;video.muted=true;video.play().catch(()=>{});}else video.pause();};
+ if(!('IntersectionObserver' in window)){document.querySelectorAll('.reveal').forEach(e=>e.classList.add('visible'));videoVisible=true;syncVideo();return;}
+ const observer=new IntersectionObserver(entries=>entries.forEach(e=>{
+  const visible=e.isIntersecting&&e.intersectionRatio>=.35;
+  if(e.target===video){videoVisible=visible;syncVideo();return;}
+  if(e.target.classList.contains('name-page'))e.target.classList.toggle('petals-active',visible);
+  if(e.isIntersecting){e.target.classList.add('visible');if(e.target.classList.contains('closing')&&!closedPetals){closedPetals=true;petals(42,true);}}
+ }),{root:letter,threshold:[0,.15,.35,.65]});
  document.querySelectorAll('.reveal').forEach(e=>observer.observe(e));observer.observe(video);
- document.addEventListener('visibilitychange',()=>{if(document.hidden){video.pause();if(music)music.pause();}else {if(videoVisible){if(!video.getAttribute('src'))video.src=video.dataset.src;video.muted=true;video.play().catch(()=>{});}if(music&&$('musicToggle').dataset.muted!=='true')music.play().catch(()=>{});}});
+ document.addEventListener('visibilitychange',()=>{syncVideo();document.body.classList.toggle('pause-petals',document.hidden);if(document.hidden){if(music)music.pause();}else if(music&&$('musicToggle').dataset.muted!=='true')music.play().catch(()=>{});});
 }
 function publicGuest(reason='none'){return {guest_name:'',allocated:0,status:'pending',attending:0,closed:false,public_view:true,reason};}
 async function loadInvitationGuest(open){
@@ -62,15 +84,14 @@ async function loadInvitationGuest(open){
  catch(e){return publicGuest(/invalid invitation/i.test(e.message)?'invalid':'unavailable');}
 }
 function updateGreeting(){
- $('guestGreeting').textContent=guest.public_view?'Welcome':'Dear '+guest.guest_name;
- $('guestIntro').textContent=guest.public_view?'Celebrating the wedding of Khadijah & Qutubuddin.':'You are warmly invited to celebrate with us.';
+ $('guestGreeting').textContent=guest.public_view?'Dear Guest':'Dear '+guest.guest_name;
 }
 async function invitation(){
  guest=await loadInvitationGuest(false);
- document.body.classList.add('invitation-view');root.replaceChildren($('invitation').content.cloneNode(true));updateGreeting();renderRsvp();calendar();loadFont();$('continueInvitation').onclick=()=>$('blessings').scrollIntoView({behavior:reduced?'instant':'smooth',block:'start'});
+ document.body.classList.add('invitation-view');root.replaceChildren($('invitation').content.cloneNode(true));updateGreeting();renderRsvp();calendar();loadFont();populatePetalCurtains();const go=id=>$(id).scrollIntoView({behavior:reduced?'instant':'smooth',block:'start'});$('continueInvitation').onclick=()=>go('bridePage');document.querySelectorAll('.next-page').forEach(button=>button.onclick=()=>go(button.dataset.next));
  $('open').onclick=async()=>{if(busy)return;busy=true;$('open').disabled=true;guest=await loadInvitationGuest(true);
- updateGreeting();show('letter',true);renderRsvp();$('envelope').classList.add('opening');if(!reduced)setTimeout(()=>petals(28),680);if(C.music){music=new Audio(C.music);music.loop=true;music.play().catch(()=>{});show('musicToggle',true);$('musicToggle').onclick=()=>{if(music.paused){music.play().catch(()=>{});$('musicToggle').dataset.muted='false';$('musicToggle').ariaLabel='Mute music';}else{music.pause();$('musicToggle').dataset.muted='true';$('musicToggle').ariaLabel='Unmute music';}};}
- observe();setTimeout(()=>{$('envelope').remove();$('guestGreeting').focus({preventScroll:true});},reduced?0:2550);busy=false;};
+ updateGreeting();show('letter',true);renderRsvp();$('envelope').classList.add('opening');if(!reduced)setTimeout(()=>petals(86),420);if(C.music){music=new Audio(C.music);music.loop=true;music.play().catch(()=>{});show('musicToggle',true);$('musicToggle').onclick=()=>{if(music.paused){music.play().catch(()=>{});$('musicToggle').dataset.muted='false';$('musicToggle').ariaLabel='Mute music';}else{music.pause();$('musicToggle').dataset.muted='true';$('musicToggle').ariaLabel='Unmute music';}};}
+ observe();setTimeout(()=>{$('envelope').remove();$('guestGreeting').focus({preventScroll:true});},reduced?0:2650);busy=false;};
 }
 function stats(data){const a=data.filter(x=>!x.revoked),accepted=a.filter(x=>x.status==='accepted'),declined=a.filter(x=>x.status==='declined'),pending=a.filter(x=>x.status==='pending'),sum=(r,k)=>r.reduce((v,x)=>v+Number(x[k]||0),0);
  return [['Invited families',a.length],['Allocated guests',sum(a,'allocated')],['Confirmed families',accepted.length],['Confirmed guests',sum(accepted,'attending')],['Declined families',declined.length],['Guests not attending',sum(accepted,'allocated')-sum(accepted,'attending')+sum(declined,'allocated')],['Pending families',pending.length],['Pending allocated',sum(pending,'allocated')],['Response percentage',a.length?Math.round(100*(a.length-pending.length)/a.length)+'%':'0%']];}

@@ -64,10 +64,14 @@ async function runRegression(app, html) {
  const unavailable=await resolve('b'.repeat(64),async()=>{throw Error('Network failure');})(false);
  check('Failed guest lookup cannot enable RSVP',unavailable.allocated===0&&unavailable.reason==='unavailable');
  check('Guest media and privacy markup',html.includes('muted loop playsinline preload="none"')&&html.includes('noindex,nofollow,noarchive')&&html.includes('name="referrer" content="no-referrer"')&&html.includes('https://maps.app.goo.gl/Fog3jcmgD3iV9pnt9')&&!/countdown/i.test(html));
- check('Guest design keeps all interactive IDs exactly once', ['envelope','open','letter','guestGreeting','guestIntro','venueVideo','calendar','calendarOptions','googleCalendar','ics','rsvpBody','rsvpError','musicToggle','confirm','confirmText'].every(id=>(html.match(new RegExp('id="'+id+'"','g'))||[]).length===1));
- check('Opening sequence and original art preserved',html.includes('letter-insert')&&html.includes('wax-imprint')&&html.includes('/assets/monogram.webp')&&html.includes('/assets/bride.webp')&&html.includes('/assets/groom.webp')&&html.includes('/assets/religious.webp')&&app.includes('petals(28)'));
+ check('Guest design keeps all interactive IDs exactly once', ['envelope','open','letter','guestGreeting','venueVideo','calendar','calendarOptions','googleCalendar','ics','rsvpBody','rsvpError','musicToggle','confirm','confirmText'].every(id=>(html.match(new RegExp('id="'+id+'"','g'))||[]).length===1));
+ check('Opening sequence and original art preserved',html.includes('letter-insert')&&html.includes('wax-imprint')&&html.includes('/assets/monogram.webp')&&html.includes('/assets/bride.svg')&&html.includes('/assets/groom.svg')&&html.includes('/assets/religious.webp')&&app.includes('petals(86)'));
  check('Guest-only styles activated without changing admin',app.includes("document.body.classList.add('invitation-view')")&&app.includes("if(path==='/admin')return login()"));
- check('Scroll cue never changes the private invitation URL fragment',html.includes('id="continueInvitation"')&&!html.includes('href="#blessings"')&&app.includes("$('blessings').scrollIntoView"));
+ check('Scroll cue never changes the private invitation URL fragment',html.includes('id="continueInvitation"')&&!html.includes('href="#blessings"')&&app.includes("const go=id=>$(id).scrollIntoView"));
+ check('Cover removed; first invitation page greets public or personalized guest',!html.includes('cover-title')&&!html.includes('guestIntro')&&html.indexOf('id="guestGreeting"')<html.indexOf('/assets/religious.webp')&&app.includes("guest.public_view?'Dear Guest':'Dear '+guest.guest_name"));
+ check('Seven invitation pages in exact requested order',['blessings','bridePage','groomPage','functionPage','venue','rsvp','closingPage'].every((id,i,ids)=>html.includes('id="'+id+'"')&&(!i||html.indexOf('id="'+id+'"')>html.indexOf('id="'+ids[i-1]+'"'))));
+ check('New wallpaper only, vector names, royal arch, open RSVP and host flourishes',html.includes('/assets/envelope-texture.jpg')&&!html.includes('/assets/paper.webp')&&html.includes('royal-arch')&&html.includes('arch-lines')&&html.includes('rsvp-flourish')&&html.includes('host-flourish')&&!html.includes('closing-frame'));
+ check('Continuous petals populated on both names pages', (html.match(/class="petal-curtain"/g)||[]).length===2&&app.includes('i<48')&&app.includes("classList.toggle('petals-active',visible)"));
  return results;
 }
 const results=await runRegression(readFileSync('app.js','utf8'),readFileSync('index.html','utf8'));
