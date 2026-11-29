@@ -51,14 +51,37 @@ function populatePetalCurtains(){
    p.style.setProperty('--width',(13+Math.random()*19)+'px');
    p.style.setProperty('--drift',(-80+Math.random()*160)+'px');
    p.style.setProperty('--turn',(-280+Math.random()*560)+'deg');
-   const duration=6.5+Math.random()*6.5;
+   p.style.setProperty('--tilt',(35+Math.random()*115)+'deg');
+   const duration=7.5+Math.random()*7.5;
    p.style.setProperty('--duration',duration+'s');
    p.style.setProperty('--delay',(-Math.random()*duration)+'s');fragment.append(p);
   }curtain.append(fragment);
  }
 }
+function venueBlendProgress(top,height){
+ const p=Math.max(0,Math.min(1,1-top/Math.max(1,height)));
+ const smooth=x=>x*x*(3-2*x);
+ return {mist:1-smooth(Math.max(0,Math.min(1,p/.84))),copy:smooth(Math.max(0,Math.min(1,(p-.30)/.52)))};
+}
+function setupVenueBlend(letter,venue){
+ if(reduced||!venue)return;
+ let queued=false;
+ const update=()=>{
+  queued=false;
+  const top=venue.getBoundingClientRect().top-letter.getBoundingClientRect().top;
+  const {mist,copy}=venueBlendProgress(top,letter.clientHeight);
+  venue.style.setProperty('--venue-mist',mist.toFixed(3));
+  venue.style.setProperty('--venue-copy',copy.toFixed(3));
+ };
+ const schedule=()=>{if(!queued){queued=true;requestAnimationFrame(update);}};
+ venue.classList.add('venue-scroll-blend');
+ letter.addEventListener('scroll',schedule,{passive:true});
+ window.addEventListener('resize',schedule,{passive:true});
+ update();
+}
 function observe(){
  const video=$('venueVideo'),letter=$('letter');let videoVisible=false;
+ setupVenueBlend(letter,$('venue'));
  const syncVideo=()=>{if(videoVisible&&!document.hidden){if(!video.getAttribute('src'))video.src=video.dataset.src;video.muted=true;video.play().catch(()=>{});}else video.pause();};
  if(!('IntersectionObserver' in window)){document.querySelectorAll('.reveal').forEach(e=>e.classList.add('visible'));videoVisible=true;syncVideo();return;}
  const observer=new IntersectionObserver(entries=>entries.forEach(e=>{
