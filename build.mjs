@@ -1,7 +1,7 @@
 import {existsSync, mkdirSync, copyFileSync, readFileSync, writeFileSync, rmSync} from 'node:fs';
 import {inflateRawSync} from 'node:zlib';
 const media=['paper.webp','bride.webp','groom.webp','monogram.webp','religious.webp','venue.jpg','venue.mp4'];
-const font=['kanz-al-marjaan.ttf','FONT-LICENSE.txt','cormorant-regular.woff2','cormorant-italic.woff2','CORMORANT-LICENSE.txt','botanical.svg','host-flourish.svg','garden-corner.svg','garden-sprig.svg','white-gold-corners.svg','white-gold-garland.svg','rose-petal-1.svg','rose-petal-2.svg','rose-petal-3.svg'];
+const font=['kanz-al-marjaan.ttf','FONT-LICENSE.txt','cormorant-regular.woff2','cormorant-italic.woff2','CORMORANT-LICENSE.txt','botanical.svg','host-flourish.svg','garden-corner.svg','garden-sprig.svg','white-gold-corners.svg','white-gold-garland.svg'];
 const archive='wedding-media.zip';
 const artwork=['envelope-texture.jpg','bride.svg','groom.svg'];
 const artworkArchive='wedding-artwork.zip';

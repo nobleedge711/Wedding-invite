@@ -51,8 +51,7 @@ function populatePetalCurtains(){
    p.style.setProperty('--width',(13+Math.random()*19)+'px');
    p.style.setProperty('--drift',(-80+Math.random()*160)+'px');
    p.style.setProperty('--turn',(-280+Math.random()*560)+'deg');
-   p.style.setProperty('--tilt',(35+Math.random()*115)+'deg');
-   const duration=7.5+Math.random()*7.5;
+   const duration=6.5+Math.random()*6.5;
    p.style.setProperty('--duration',duration+'s');
    p.style.setProperty('--delay',(-Math.random()*duration)+'s');fragment.append(p);
   }curtain.append(fragment);
