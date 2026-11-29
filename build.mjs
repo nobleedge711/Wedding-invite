@@ -5,6 +5,8 @@ const font=['kanz-al-marjaan.ttf','FONT-LICENSE.txt','cormorant-regular.woff2','
 const archive='wedding-media.zip';
 const artwork=['envelope-texture.jpg','bride.svg','groom.svg'];
 const artworkArchive='wedding-artwork.zip';
+const gardenArt=['garden-scene.svg','new-monogram.webp','swan.webp','religious-blessing.webp','religious-ayat.webp','religious-intro.webp'];
+const gardenArchive='wedding-garden-art.zip';
 const maxFile=24*1024*1024;
 function crc32(bytes){let c=0xffffffff;for(const byte of bytes){c^=byte;for(let i=0;i<8;i++)c=(c>>>1)^((c&1)?0xedb88320:0);}return (c^0xffffffff)>>>0;}
 function unpackMedia(file,allowed=media){
@@ -30,6 +32,9 @@ function unpackMedia(file,allowed=media){
 }
 const imported=existsSync(archive)?unpackMedia(archive):new Map();
 if(existsSync(artworkArchive))for(const [name,bytes] of unpackMedia(artworkArchive,artwork))imported.set(name,bytes);
+if(existsSync(gardenArchive))for(const [name,bytes] of unpackMedia(gardenArchive,gardenArt))imported.set(name,bytes);
+const missingGarden=gardenArt.filter(m=>!existsSync('assets/'+m)&&!imported.has('assets/'+m));
+if(missingGarden.length)throw Error('Garden edition requires wedding-garden-art.zip in repository root: '+missingGarden.join(', '));
 const missingArt=artwork.filter(m=>!existsSync('assets/'+m)&&!imported.has('assets/'+m));
 if(missingArt.length)throw Error('Final design requires wedding-artwork.zip in repository root: '+missingArt.join(', '));
 const missing=media.filter(m=>!existsSync('assets/'+m)&&!imported.has('assets/'+m));
@@ -41,6 +46,6 @@ const fontBytes=readFileSync('assets/kanz-al-marjaan.ttf');if(fontBytes.length<4
 if(!readFileSync('assets/FONT-LICENSE.txt','utf8').trim())throw Error('Release blocked: empty font license');
 rmSync('dist',{recursive:true,force:true});mkdirSync('dist/assets',{recursive:true});
 for(const p of ['index.html','style.css','app.js','config.js','_redirects','_headers','robots.txt','wedding.ics'])copyFileSync(p,'dist/'+p);
-for(const m of [...media,...artwork,...font]){const p='assets/'+m;if(existsSync(p))copyFileSync(p,'dist/'+p);else writeFileSync('dist/'+p,imported.get(p));}
+for(const m of [...media,...artwork,...gardenArt,...font]){const p='assets/'+m;if(existsSync(p))copyFileSync(p,'dist/'+p);else writeFileSync('dist/'+p,imported.get(p));}
 if(existsSync('assets/music.mp3'))copyFileSync('assets/music.mp3','dist/assets/music.mp3');
 console.log('Static wedding release built. Complete content and live-browser checks before sharing guest links.');

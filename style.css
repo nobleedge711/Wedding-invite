@@ -354,3 +354,88 @@ body.invitation-view{margin:0;width:100%;height:100dvh;overflow:hidden;backgroun
 @media(max-height:680px){.invitation-view .couple-page .person img{height:clamp(55px,13.5dvh,88px)}.invitation-view .couple-page .person h2{font-size:32px}.invitation-view .couple-page .person-label,.invitation-view .couple-page .family-line{font-size:17px}.invitation-view .couple-page .full-name{font-size:15px}.invitation-view .couple-page .scroll-cue{margin:0;flex-basis:36px}.invitation-view .religious-sheet .religious-art{max-height:55dvh}.invitation-view .religious-content .garden-sprig{height:35px}.invitation-view .religious-content .sprig-bottom{height:25px}.invitation-view .rsvp .garden-top{width:150px}.invitation-view .rsvp .garden-bottom{width:120px}}
 @media(max-width:350px){.invitation-view .couple-page.invitation-page{padding-inline:16px}.invitation-view .couple-page .full-name{font-size:14px}}
 @media(prefers-reduced-motion:reduce){.invitation-view .falling-petal,.invitation-view .petal-curtain{display:none!important}}
+
+/* Garden entrance edition. Full-page illustrated background with calm light reading zones. */
+.invitation-view .stationery.invitation-page{background:#f8f1e6;isolation:isolate}
+.invitation-view .stationery.invitation-page::before,.invitation-view .stationery.invitation-page::after{display:none}
+.invitation-view .garden-backdrop{position:absolute;inset:0;z-index:-1;pointer-events:none;background:#f9f1e6 url('/assets/garden-scene.svg') center/100% 100% no-repeat}
+.invitation-view .garden-backdrop::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at center,#fffaf135 0%,#fff9ef12 47%,transparent 74%);pointer-events:none}
+.invitation-view .couple-page .garden-backdrop{filter:saturate(1.12);background-color:#f5e7e0}
+.invitation-view .date .garden-backdrop{filter:saturate(1.06)}
+.invitation-view .rsvp .garden-backdrop{filter:saturate(1.04)}
+.invitation-view .closing .garden-backdrop{filter:saturate(1.12)}
+/* Exact supplied logo, not the monochrome CSS mask. */
+.invitation-view .wax-imprint{inset:13%;background:none;mask:none;-webkit-mask:none;filter:none;opacity:1}
+.invitation-view .wax-imprint img{display:block;width:100%;height:100%;object-fit:contain;opacity:1;filter:none;mix-blend-mode:normal}
+.invitation-view .letter-insert{gap:0;padding:12% 4%;background:radial-gradient(ellipse at 50% 38%,#fffdf8,#f8ead7)}
+.invitation-view .letter-insert::before{display:none}
+.gold-foil{color:#a27838;background:linear-gradient(115deg,#83541f 1%,#d5a75b 20%,#fff2b9 31%,#b37d30 44%,#f7d88a 59%,#9d6523 73%,#f3d48c 89%,#8f612b 100%);background-size:230% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 1px 0 #76501e44)}
+.invitation-view .insert-welcome{font-size:clamp(39px,11vw,89px);letter-spacing:0;line-height:1.8;text-align:center;font-weight:400;max-width:100%}
+.invitation-view .envelope.opening .insert-welcome{animation:gold-foil-shine 1.5s .45s ease both}
+@keyframes gold-foil-shine{from{background-position:100% 50%}to{background-position:0% 50%}}
+/* The emerging ivory paper transitions into the pink-and-green garden behind the envelope. */
+.invitation-view #blessings .garden-backdrop{opacity:0}
+.invitation-opening #blessings .garden-backdrop{animation:garden-appear 2.2s .4s ease-out both}
+.invitation-view .opening-glow{position:absolute;inset:0;pointer-events:none;z-index:1;opacity:0;background:linear-gradient(125deg,transparent 22%,#e6c67d40 39%,#fff7da8f 50%,#e8cfa733 60%,transparent 74%);transform:translateX(-100%)}
+.invitation-opening .opening-glow{animation:opening-shimmer 2.3s .55s ease-in-out both}
+@keyframes garden-appear{from{opacity:0;filter:saturate(.35)}to{opacity:1;filter:saturate(1)}}
+@keyframes opening-shimmer{0%{transform:translateX(-100%);opacity:0}35%{opacity:.8}85%,100%{transform:translateX(100%);opacity:0}}
+.invitation-view .religious.invitation-page{padding:max(24px,env(safe-area-inset-top)) clamp(15px,4vw,64px) max(20px,env(safe-area-inset-bottom));outline:none}
+.invitation-view .religious-content{width:100%;max-width:740px}
+.invitation-view .religious-sheet{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(20px,5.5dvh,50px);width:100%;max-width:740px;margin:0}
+.invitation-view .religious-sheet img{display:block;height:auto;object-fit:contain;margin:0;mix-blend-mode:multiply}
+.invitation-view .religious-blessing{width:clamp(180px,57vw,365px)}
+.invitation-view .religious-ayat{width:100%;max-width:740px}
+.invitation-view .religious-intro{width:100%;max-width:740px}
+.invitation-view .religious .scroll-cue{margin-top:12px}
+.invitation-view .couple-page.invitation-page{padding-inline:clamp(23px,6vw,84px)}
+.invitation-view .couple-page .person img{width:min(84%,390px);height:clamp(85px,20dvh,180px);max-height:none;margin:0 auto 5px}
+.invitation-view .couple-page .person-label{font-size:clamp(21px,5.3vw,29px);line-height:1.5}
+.invitation-view .couple-page .family-line{font-size:clamp(19px,5.1vw,26px)}
+.invitation-view .couple-page .full-name{font-size:clamp(17px,4.5vw,23px);color:#6a493a;line-height:1.2}
+.invitation-view .couple-page .marriage-line{font-size:clamp(24px,6.1vw,34px);color:#92556a}
+.invitation-view .couple-page .couple-connector{margin:clamp(8px,1.6dvh,17px) 0}
+.invitation-view .petal-curtain{opacity:.84;z-index:3}
+.invitation-view .falling-petal{background:radial-gradient(ellipse at 32% 22%,#f9bfcc,#d77c9a 58%,#a44869);box-shadow:inset 1px 1px 3px #fff6}
+.invitation-view .falling-petal:nth-child(4n){background:radial-gradient(ellipse at 30% 18%,#f7d0c1,#df928f 55%,#b56772)}
+.invitation-view .falling-petal:nth-child(5n){background:radial-gradient(ellipse at 30% 18%,#efb1c4,#c96787 55%,#9e3f5f)}
+.invitation-view .date.invitation-page{padding:max(20px,env(safe-area-inset-top)) clamp(18px,5vw,50px) max(15px,env(safe-area-inset-bottom));gap:0}
+.function-composition{position:relative;z-index:2;width:min(100%,520px);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.date-sprig{height:clamp(38px,8dvh,76px);width:clamp(145px,46vw,290px);background:url('/assets/garden-sprig.svg') center/contain no-repeat;margin:0 auto 4px}
+.invitation-view .function-composition .function-title{font-family:'Kanz-al-Marjaan';font-size:clamp(38px,10.8vw,64px);line-height:1.5;margin:0;white-space:nowrap}
+.invitation-view .function-composition h2{font-size:clamp(23px,6vw,35px);line-height:1.05;margin:0;color:#886048}
+.invitation-view .function-composition .fine-rule{margin:12px auto}
+.invitation-view .function-composition .hijri{font-size:clamp(19px,5vw,27px);line-height:1.6;margin:0 0 9px}
+.invitation-view .function-composition .weekday{margin:3px 0 0;color:#856b4e}
+.invitation-view .function-composition .date-number{font-size:clamp(90px,22dvh,150px);line-height:.8;margin:5px auto 6px}
+.invitation-view .function-composition .month{font-size:clamp(28px,7vw,41px);margin:5px 0 0;line-height:1.05}
+.invitation-view .function-composition .year{font-size:clamp(17px,4.5vw,23px);margin:2px 0 0}
+.swan-pair{display:flex;width:min(100%,460px);height:clamp(78px,19dvh,165px);justify-content:center;align-items:end;gap:clamp(10px,4vw,28px);position:relative;z-index:2;margin:4px auto 0;flex:none}
+.swan{width:min(44%,200px);opacity:0;transform:translateX(-125vw);transition:transform 1.55s cubic-bezier(.18,.72,.23,1),opacity .7s ease}
+.swan.right{transform:translateX(125vw)}
+.swan img{display:block;width:100%;max-height:clamp(78px,19dvh,165px);object-fit:contain;filter:drop-shadow(0 4px 5px #7e6d6427)}
+.swan.left img{transform:scaleX(-1)}
+.swans-arrived .swan{opacity:1;transform:translateX(0)}
+.invitation-view .date .scroll-cue{margin:0 auto}
+.invitation-view .rsvp.invitation-page{padding:max(18px,env(safe-area-inset-top)) clamp(21px,6vw,60px) max(20px,env(safe-area-inset-bottom))}
+.invitation-view .rsvp .response-sheet{background:linear-gradient(155deg,#fffcf5ef,#fff4eedf);border:1px solid #b9986580;border-radius:32px 32px 24px 24px;box-shadow:0 12px 35px #926e5825;padding:clamp(14px,3dvh,26px) clamp(12px,4vw,32px);max-width:475px;gap:0}
+.rsvp-bouquet{width:clamp(132px,47vw,220px);height:clamp(31px,6dvh,54px);background:url('/assets/garden-sprig.svg') center/contain no-repeat;margin:0 auto 5px}
+.invitation-view #rsvp #guestGreeting{font-size:clamp(25px,7vw,39px);font-style:italic;line-height:1.1;color:#79536a;margin:0 auto 9px;overflow-wrap:anywhere;max-width:100%}
+.invitation-view .rsvp .response-sheet h2{font-size:clamp(38px,10.7vw,62px);color:#987142;line-height:1}
+.invitation-view .rsvp .response-sheet .fine-rule{margin:9px auto}
+.invitation-view .rsvp .response-copy{font-size:clamp(18px,4.9vw,24px);line-height:1.2;margin:0 0 9px}
+.invitation-view .rsvp .deadline{margin:0 0 8px;letter-spacing:.02em;color:#956379;font-size:clamp(11px,3vw,14px)}
+.invitation-view #rsvpBody>p:first-child:has(strong){display:none}
+.invitation-view #rsvpBody p.small{margin:0 0 8px;color:#8a6653}
+.invitation-view #rsvpForm .choices{gap:7px;margin:9px auto}
+.invitation-view #rsvpForm .choice{border:1px solid #d4b8a0;background:#fffcf7cc;border-radius:100px;justify-content:flex-start;padding:9px 15px;font-size:clamp(18px,5vw,23px);min-height:43px}
+.invitation-view #rsvpForm .choice:last-child{border:1px solid #d4b8a0}
+.invitation-view #rsvpForm .choice:has(input:checked){background:#efd5d8;border-color:#ad7081}
+.invitation-view #rsvpForm select{background:#fffaf4;border:1px solid #cdb294;border-radius:14px;margin:4px 0}
+.invitation-view #submitRsvp{background:linear-gradient(135deg,#b38e53,#815d32);border-radius:100px;min-height:46px;margin:8px auto 0;box-shadow:0 5px 12px #93713c36}
+.invitation-view .closing .host-names{max-width:540px}
+.invitation-view .closing .closing-arabic{font-size:clamp(25px,6.8vw,43px);line-height:1.6;margin:0 0 7px;max-width:100%}
+.invitation-view .closing .closing-monogram{width:clamp(126px,38vw,225px);height:auto;max-height:25dvh;object-fit:contain;margin:0 auto 16px;mix-blend-mode:normal}
+@media(min-width:800px){.invitation-view .garden-backdrop{background-size:auto 100%;background-repeat:no-repeat;background-color:#f8f1e4}.invitation-view .stationery.invitation-page{background:linear-gradient(90deg,#d8debd,#f8f1e6 24%,#f8f1e6 76%,#d8debd)}}
+@media(max-height:690px){.invitation-view .religious-sheet{gap:clamp(16px,4dvh,27px)}.invitation-view .religious-blessing{width:clamp(155px,48vw,260px)}.invitation-view .couple-page .person img{height:clamp(66px,16dvh,110px)}.invitation-view .couple-page .person-label,.invitation-view .couple-page .family-line{font-size:18px}.invitation-view .couple-page .full-name{font-size:16px}.invitation-view .function-composition .date-number{font-size:clamp(80px,18dvh,115px)}.date-sprig{height:37px}.swan-pair,.swan img{max-height:105px}.invitation-view .closing .host-flourish{height:26px}.invitation-view .closing .closing-monogram{max-height:22dvh}.invitation-view .rsvp .response-sheet{padding-block:12px}.rsvp-bouquet{height:28px}}
+@media(prefers-reduced-motion:reduce){.invitation-view #blessings .garden-backdrop{opacity:1!important;animation:none!important}.opening-glow{display:none}.swan{opacity:1;transform:none;transition:none!important}.gold-foil{animation:none!important}}
