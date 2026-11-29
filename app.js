@@ -60,12 +60,11 @@ function populatePetalCurtains(){
 function observe(){
  const video=$('venueVideo'),letter=$('letter');let videoVisible=false;
  const syncVideo=()=>{if(videoVisible&&!document.hidden){if(!video.getAttribute('src'))video.src=video.dataset.src;video.muted=true;video.play().catch(()=>{});}else video.pause();};
- if(!('IntersectionObserver' in window)){document.querySelectorAll('.reveal').forEach(e=>e.classList.add('visible'));$('functionPage').classList.add('swans-arrived');videoVisible=true;syncVideo();return;}
+ if(!('IntersectionObserver' in window)){document.querySelectorAll('.reveal').forEach(e=>e.classList.add('visible'));videoVisible=true;syncVideo();return;}
  const observer=new IntersectionObserver(entries=>entries.forEach(e=>{
   const visible=e.isIntersecting&&e.intersectionRatio>=.35;
   if(e.target===video){videoVisible=visible;syncVideo();return;}
   if(e.isIntersecting)e.target.classList.add('visible');
-  if(e.target.id==='functionPage'&&visible)e.target.classList.add('swans-arrived');
  }),{root:letter,threshold:[0,.15,.35,.65]});
  document.querySelectorAll('.reveal').forEach(e=>observer.observe(e));observer.observe(video);
  document.addEventListener('visibilitychange',()=>{syncVideo();document.body.classList.toggle('pause-petals',document.hidden);if(document.hidden){if(music)music.pause();}else if(music&&$('musicToggle').dataset.muted!=='true')music.play().catch(()=>{});});

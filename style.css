@@ -577,3 +577,63 @@ body.invitation-view{margin:0;width:100%;height:100dvh;overflow:hidden;backgroun
  .invitation-view #blessings .classical-backdrop{background-size:100% clamp(72px,17dvh,120px),100% clamp(58px,12dvh,90px),cover}
  .invitation-view #blessings .religious-sheet{gap:10px}
 }
+
+/* Matching floral couple page and formal printed-card-inspired event layout. */
+.invitation-view #couplePage{
+ background:#fff8f9;
+ padding-top:max(clamp(78px,16dvh,175px),env(safe-area-inset-top));
+ padding-bottom:max(clamp(60px,12dvh,130px),env(safe-area-inset-bottom));
+ padding-inline:clamp(18px,5vw,64px);
+ justify-content:center;
+}
+.invitation-view #couplePage .couple-floral-backdrop{
+ position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background-color:#fff8f9;
+ background-image:url('/assets/bright-floral-top.webp'),url('/assets/bright-floral-bottom.webp'),url('/assets/pink-floral-texture.jpg');
+ background-position:center top,center bottom,center center;
+ background-size:100% clamp(78px,16dvh,175px),100% clamp(60px,12dvh,130px),cover;
+ background-repeat:no-repeat;
+}
+.invitation-view #couplePage .couple-composition{position:relative;z-index:2;width:100%;gap:clamp(3px,1dvh,10px)}
+.invitation-view #couplePage .person img{height:clamp(58px,13dvh,135px);max-height:none;margin:0 auto 3px}
+.invitation-view #couplePage .person-label,.invitation-view #couplePage .family-line{margin-block:0}
+.invitation-view #couplePage .full-name{margin-block:0}
+.invitation-view #couplePage .couple-connector{margin-block:0}
+.invitation-view #couplePage .scroll-cue{margin:4px auto 0;flex-basis:32px}
+.invitation-view #functionPage .function-card{
+ position:relative;isolation:isolate;
+ width:min(100%,480px);
+ padding:clamp(30px,6dvh,54px) clamp(14px,4.5vw,35px);
+ background:linear-gradient(150deg,#fffefb,#fff5f6);
+ border:1px solid #bd8d4c;
+ outline:1px solid #d6ae73;
+ outline-offset:6px;
+ border-radius:24px;
+ box-shadow:0 14px 36px #9d5a6330;
+ gap:0;
+}
+.invitation-view #functionPage .function-card::before,
+.invitation-view #functionPage .function-card::after{
+ content:'';position:absolute;left:50%;width:clamp(70px,30%,130px);height:12px;
+ transform:translateX(-50%);
+ background:linear-gradient(90deg,transparent,#b17b3b 35%,#e8c991 50%,#b17b3b 65%,transparent);
+ clip-path:polygon(0 50%,42% 40%,50% 0,58% 40%,100% 50%,58% 60%,50% 100%,42% 60%);
+ pointer-events:none;
+}
+.invitation-view #functionPage .function-card::before{top:10px}
+.invitation-view #functionPage .function-card::after{bottom:10px}
+.invitation-view #functionPage .function-title{font-size:clamp(29px,8.5vw,57px);white-space:normal;line-height:1.5}
+.invitation-view #functionPage .function-card h2{font-size:clamp(23px,5.8vw,35px)}
+.invitation-view #functionPage .function-card .hijri{font-size:clamp(18px,4.9vw,27px)}
+.invitation-view #functionPage .function-card .date-number{font-size:clamp(85px,18dvh,148px);line-height:.9}
+.invitation-view #functionPage .scroll-cue{margin:18px auto 0}
+@media(min-width:800px){
+ .invitation-view #couplePage .couple-floral-backdrop{background-size:min(100%,840px) clamp(78px,16dvh,175px),min(100%,840px) clamp(60px,12dvh,130px),cover}
+}
+@media(max-height:690px){
+ .invitation-view #couplePage{padding-top:max(clamp(60px,13dvh,90px),env(safe-area-inset-top));padding-bottom:max(clamp(45px,10dvh,68px),env(safe-area-inset-bottom))}
+ .invitation-view #couplePage .couple-floral-backdrop{background-size:100% clamp(60px,13dvh,90px),100% clamp(45px,10dvh,68px),cover}
+ .invitation-view #couplePage .person img{height:clamp(48px,11dvh,85px)}
+ .invitation-view #functionPage .function-card{padding-block:24px}
+ .invitation-view #functionPage .function-card .date-number{font-size:clamp(70px,16dvh,112px)}
+}
