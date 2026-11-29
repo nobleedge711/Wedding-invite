@@ -48,6 +48,21 @@ async function runRegression(app, html) {
  const invalid=makeRsvp(initial,false);invalid.get('guestCount').value='5';await submit(invalid);check('Client rejects attendance exceeding allocation',invalid.calls.length===0&&!invalid.state.state().busy);
  const closed=makeRsvp({...initial,closed:true});check('Closed RSVP hides form',closed.get('rsvpBody').textContent.includes('closed')&&!closed.get('rsvpBody').innerHTML.includes('rsvpForm'));
  const prior=makeRsvp({...initial,status:'accepted',attending:3});check('Reopened responded invitation displays recorded count',prior.get('rsvpBody').innerHTML.includes('3 attending')&&!prior.get('rsvpBody').innerHTML.includes('rsvpForm'));
+ const publicView=makeRsvp({guest_name:'',allocated:0,status:'pending',attending:0,public_view:true});
+ check('Public visitor sees zero allocation and disabled RSVP form',publicView.get('rsvpBody').innerHTML.includes('Reserved for up to 0 guests')&&publicView.get('rsvpBody').innerHTML.includes('fieldset disabled')&&publicView.get('rsvpBody').innerHTML.includes('Submit RSVP'));
+ await submit(publicView);check('Public visitor cannot call RSVP RPC even by submitting form',publicView.calls.length===0);
+ const lookup=section('function publicGuest(','function updateGreeting()');
+ const resolve=(token,rpc)=>new Function('token','rpc',lookup+';return loadInvitationGuest;')(token,rpc);
+ let lookupCalls=0;const noToken=await resolve('',async()=>{lookupCalls++;})(false);
+ check('Public homepage opens without invitation RPC',noToken.public_view&&noToken.allocated===0&&lookupCalls===0);
+ const malformed=await resolve('bad',async()=>{lookupCalls++;})(false);
+ check('Malformed invitation opens read-only public view',malformed.reason==='invalid'&&lookupCalls===0);
+ const denied=await resolve('b'.repeat(64),async()=>{throw Error('Invalid invitation');})(true);
+ check('Invalid or revoked link opens read-only public view',denied.public_view&&denied.allocated===0&&denied.reason==='invalid');
+ const live=await resolve('b'.repeat(64),async(name,body)=>{lookupCalls++;return {...initial,opened:body.p_open};})(true);
+ check('Valid guest lookup preserves allocation and records opening',live.allocated===4&&live.opened===true&&lookupCalls===1);
+ const unavailable=await resolve('b'.repeat(64),async()=>{throw Error('Network failure');})(false);
+ check('Failed guest lookup cannot enable RSVP',unavailable.allocated===0&&unavailable.reason==='unavailable');
  check('Guest media and privacy markup',html.includes('muted loop playsinline preload="none"')&&html.includes('noindex,nofollow,noarchive')&&html.includes('name="referrer" content="no-referrer"')&&html.includes('https://maps.app.goo.gl/Fog3jcmgD3iV9pnt9')&&!/countdown/i.test(html));
  return results;
 }
