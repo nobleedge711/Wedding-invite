@@ -57,35 +57,16 @@ function populatePetalCurtains(){
   }curtain.append(fragment);
  }
 }
-function venueBlendProgress(top,height){
- const p=Math.max(0,Math.min(1,1-top/Math.max(1,height)));
- const smooth=x=>x*x*(3-2*x);
- return {mist:1-smooth(Math.max(0,Math.min(1,p/.84))),copy:smooth(Math.max(0,Math.min(1,(p-.30)/.52)))};
-}
-function setupVenueBlend(letter,venue){
- if(reduced||!venue)return;
- let queued=false;
- const update=()=>{
-  queued=false;
-  const top=venue.getBoundingClientRect().top-letter.getBoundingClientRect().top;
-  const {mist,copy}=venueBlendProgress(top,letter.clientHeight);
-  venue.style.setProperty('--venue-mist',mist.toFixed(3));
-  venue.style.setProperty('--venue-copy',copy.toFixed(3));
- };
- const schedule=()=>{if(!queued){queued=true;requestAnimationFrame(update);}};
- venue.classList.add('venue-scroll-blend');
- letter.addEventListener('scroll',schedule,{passive:true});
- window.addEventListener('resize',schedule,{passive:true});
- update();
-}
 function observe(){
  const video=$('venueVideo'),letter=$('letter');let videoVisible=false;
- setupVenueBlend(letter,$('venue'));
  const syncVideo=()=>{if(videoVisible&&!document.hidden){if(!video.getAttribute('src'))video.src=video.dataset.src;video.muted=true;video.play().catch(()=>{});}else video.pause();};
- if(!('IntersectionObserver' in window)){document.querySelectorAll('.reveal').forEach(e=>e.classList.add('visible'));videoVisible=true;syncVideo();return;}
+ const curtains=Array.from(document.querySelectorAll('.petal-curtain'));
+ if(!('IntersectionObserver' in window)){document.querySelectorAll('.reveal').forEach(e=>e.classList.add('visible'));curtains.forEach(c=>c.classList.add('petal-in-view'));videoVisible=true;syncVideo();return;}
+ const petalObserver=new IntersectionObserver(entries=>entries.forEach(e=>e.target.classList.toggle('petal-in-view',e.isIntersecting)),{root:letter,threshold:0});
+ curtains.forEach(c=>petalObserver.observe(c));
  const observer=new IntersectionObserver(entries=>entries.forEach(e=>{
   const visible=e.isIntersecting&&e.intersectionRatio>=.35;
-  if(e.target===video){videoVisible=visible;syncVideo();return;}
+  if(e.target===video){if(videoVisible!==visible){videoVisible=visible;syncVideo();}return;}
   if(e.isIntersecting)e.target.classList.add('visible');
  }),{root:letter,threshold:[0,.15,.35,.65]});
  document.querySelectorAll('.reveal').forEach(e=>observer.observe(e));observer.observe(video);

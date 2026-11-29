@@ -919,7 +919,7 @@ body.invitation-view{background:#fffefa;color:var(--ink)}
 .invitation-view .wax{transition:opacity .95s .22s cubic-bezier(.42,0,.58,1)}
 .invitation-view .envelope.opening .wax{opacity:0}
 .invitation-view #blessings,.invitation-view #couplePage,.invitation-view #functionPage,.invitation-view #rsvp,.invitation-view #closingPage{background:#faf9f6}
-.invitation-view .soft-embossed-paper{position:absolute;inset:0;pointer-events:none;z-index:-2;background:url('/assets/white-embossed-texture.jpg') center/cover no-repeat;filter:brightness(.97);transform:none}
+.invitation-view .soft-embossed-paper{position:absolute;inset:0;pointer-events:none;z-index:-2;background:linear-gradient(#00000008,#00000008),url('/assets/white-embossed-texture.jpg') center/cover no-repeat;transform:none}
 .invitation-view #functionPage .white-floral-backdrop{position:absolute;inset:0;z-index:-1;pointer-events:none;background:transparent url('/assets/white-floral-border.jpg') center/100% 100% no-repeat;mix-blend-mode:multiply}
 .invitation-view #functionPage{padding-top:max(clamp(80px,15dvh,155px),env(safe-area-inset-top));padding-bottom:max(clamp(80px,15dvh,155px),env(safe-area-inset-bottom));padding-inline:clamp(20px,7vw,70px);justify-content:center}
 .invitation-view #functionPage .arch-composition{width:min(100%,520px);max-width:100%;background:none;border:0;outline:0}
@@ -932,16 +932,16 @@ body.invitation-view{background:#fffefa;color:var(--ink)}
 .invitation-view .scroll-cue .scroll-label{display:block;width:auto;height:auto;border:0;transform:none;animation:none;font:600 11px/1.3 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#86591e;text-shadow:0 1px 3px #fff}
 .invitation-view .scroll-cue .scroll-arrow{display:block;width:21px;height:21px;border-right:2.5px solid #aa762d;border-bottom:2.5px solid #aa762d;transform:rotate(45deg);animation:gentle-scroll-nudge 2.1s ease-in-out infinite}
 @keyframes gentle-scroll-nudge{0%,100%{transform:translateY(-3px) rotate(45deg)}50%{transform:translateY(3px) rotate(45deg)}}
-.invitation-view .petal-curtain{display:none!important}
+.invitation-view .petal-curtain{opacity:.67;z-index:3}
 .invitation-view .falling-petal{position:absolute;top:-48px;left:var(--start);width:var(--width);height:calc(var(--width)*1.48);background:radial-gradient(ellipse at 32% 22%,#ffe4e3,#e3aeb8 60%,#b66f84);border-radius:76% 31% 69% 32%;box-shadow:inset 1px 1px 3px #fff8;animation:continuous-rose-fall var(--duration) var(--delay) linear infinite;animation-play-state:running;will-change:transform,opacity}
 .invitation-view .falling-petal:nth-child(5n){position:absolute;top:-48px;left:var(--start);width:var(--width);height:calc(var(--width)*1.48);background:radial-gradient(ellipse at 32% 22%,#ffe4e3,#e3aeb8 60%,#b66f84);border-radius:76% 31% 69% 32%;box-shadow:inset 1px 1px 3px #fff8;animation:continuous-rose-fall var(--duration) var(--delay) linear infinite;animation-play-state:running;will-change:transform,opacity}
 .invitation-view .falling-petal:nth-child(4n){background:radial-gradient(ellipse at 30% 18%,#f9e3d2,#dbb0a5 55%,#bd827b)}
 .invitation-view.pause-petals .falling-petal{animation-play-state:paused}
-.invitation-view .venue-mist{display:none;pointer-events:none;position:absolute;inset:0;z-index:3;background:linear-gradient(180deg,#faf9f6 0%,#faf9f6ed 40%,#faf9f6d9 100%)}
-.invitation-view .venue-scroll-blend .venue-mist{display:block;opacity:var(--venue-mist,1)}
-.invitation-view .venue-scroll-blend .venue-overlay{opacity:var(--venue-copy,0);transform:translateY(calc((1 - var(--venue-copy,0)) * 12px))}
-.invitation-view .venue-scroll-blend:focus-within .venue-overlay{opacity:1;transform:none}
-.invitation-view .venue-scroll-blend:focus-within .venue-mist{opacity:0}
+
+
+
+
+
 @media(min-width:800px){.invitation-view #functionPage .white-floral-backdrop{background-size:min(100%,calc(100dvh * .563)) 100%}}
 @media(max-height:690px){
  .invitation-view #blessings.religious.invitation-page,.invitation-view #couplePage,.invitation-view #functionPage{padding-top:max(13dvh,env(safe-area-inset-top));padding-bottom:max(12dvh,env(safe-area-inset-bottom))}
@@ -952,12 +952,11 @@ body.invitation-view{background:#fffefa;color:var(--ink)}
 }
 @media(prefers-reduced-motion:reduce){
  .invitation-view .scroll-cue .scroll-arrow{animation:none!important;transform:rotate(45deg)}
- .invitation-view .venue-mist{display:none!important}
- .invitation-view .venue-scroll-blend .venue-overlay{opacity:1;transform:none}
+
+
 }
 
 /* Final review: original petals, stronger typography and complete scroll navigation. */
-.invitation-view #blessings .scroll-cue{margin-top:clamp(14px,2.6dvh,24px)}
 .invitation-view #venue .venue-overlay{padding-bottom:max(18px,env(safe-area-inset-bottom))}
 .invitation-view #venue .scroll-cue{margin:5px auto 0;height:48px;flex-basis:48px}
 .invitation-view #venue .scroll-cue .scroll-label{color:#fff3d5;text-shadow:0 1px 4px #000}
@@ -965,25 +964,24 @@ body.invitation-view{background:#fffefa;color:var(--ink)}
 .invitation-view #rsvp .scroll-cue{margin-top:12px}
 .invitation-view #rsvp .response-sheet{flex-shrink:0}
 .invitation-view #couplePage .person img{width:min(92%,440px);height:clamp(67px,14.5dvh,150px);max-height:none}
-.invitation-view #couplePage .person-label{font-size:clamp(22px,min(6.1vw,3.7dvh),34px);line-height:1.35;font-weight:600}
-.invitation-view #couplePage .family-line{font-size:clamp(21px,min(5.8vw,3.5dvh),32px);line-height:1.35;font-weight:600}
-.invitation-view #couplePage .full-name{font-size:clamp(19px,min(5.2vw,3.2dvh),28px);line-height:1.15;font-weight:600}
-.invitation-view #couplePage .marriage-line{font-size:clamp(26px,min(6.7vw,3.8dvh),38px);line-height:1.35;font-weight:600}
+.invitation-view #couplePage .person-label{font-size:clamp(22px,min(6.1vw,3.7dvh),34px);line-height:1.35;}
+.invitation-view #couplePage .family-line{font-size:clamp(21px,min(5.8vw,3.5dvh),32px);line-height:1.35;}
+.invitation-view #couplePage .full-name{font-size:clamp(19px,min(5.2vw,3.2dvh),28px);line-height:1.15;}
+.invitation-view #couplePage .marriage-line{font-size:clamp(26px,min(6.7vw,3.8dvh),38px);line-height:1.35;}
 .invitation-view #couplePage .person-label,.invitation-view #couplePage .family-line,.invitation-view #couplePage .full-name,.invitation-view #couplePage .marriage-line{color:#69451b}
-.invitation-view #functionPage .arch-composition .function-title{font-size:clamp(39px,min(11vw,7.2dvh),68px);font-weight:700;line-height:1.35}
-.invitation-view #functionPage .arch-composition h2{font-size:clamp(27px,min(7vw,4.8dvh),42px);font-weight:600;line-height:1.1;color:#69451b}
-.invitation-view #functionPage .arch-composition .hijri{font-size:clamp(21px,min(5.7vw,3.8dvh),30px);font-weight:600;line-height:1.4;color:#69451b}
-.invitation-view #functionPage .arch-date .weekday,.invitation-view #functionPage .arch-date .year{font-size:clamp(16px,4.3vw,21px);font-weight:600;color:#69451b}
-.invitation-view #functionPage .arch-date .date-number{font-size:clamp(85px,16dvh,150px);font-weight:600;color:#85561f}
-.invitation-view #functionPage .arch-date .month{font-size:clamp(28px,5dvh,46px);font-weight:600;color:#69451b}
-.invitation-view #closingPage .host-names .host-name{font-size:clamp(33px,min(8.6vw,5.8dvh),54px);font-weight:600;line-height:1.42;color:#69451b}
-.invitation-view #closingPage .closing-arabic{font-size:clamp(35px,min(9.4vw,6dvh),58px);font-weight:700;line-height:1.4}
-.invitation-view #closingPage .eyebrow,.invitation-view #closingPage .closing-date{font-weight:600;color:#69451b}
+.invitation-view #functionPage .arch-composition .function-title{font-size:clamp(39px,min(11vw,7.2dvh),68px);line-height:1.35}
+.invitation-view #functionPage .arch-composition h2{font-size:clamp(27px,min(7vw,4.8dvh),42px);line-height:1.1;color:#69451b}
+.invitation-view #functionPage .arch-composition .hijri{font-size:clamp(21px,min(5.7vw,3.8dvh),30px);line-height:1.4;color:#69451b}
+.invitation-view #functionPage .arch-date .weekday,.invitation-view #functionPage .arch-date .year{font-size:clamp(16px,4.3vw,21px);color:#69451b}
+.invitation-view #functionPage .arch-date .date-number{font-size:clamp(85px,16dvh,150px);color:#85561f}
+.invitation-view #functionPage .arch-date .month{font-size:clamp(28px,5dvh,46px);color:#69451b}
+.invitation-view #closingPage .host-names .host-name{font-size:clamp(33px,min(8.6vw,5.8dvh),54px);line-height:1.42;color:#69451b}
+.invitation-view #closingPage .closing-arabic{font-size:clamp(35px,min(9.4vw,6dvh),58px);line-height:1.4}
+.invitation-view #closingPage .eyebrow,.invitation-view #closingPage .closing-date{color:#69451b}
 .invitation-view #functionPage .gold-foil,.invitation-view #closingPage .gold-foil{background-image:linear-gradient(115deg,#784611 0%,#a36c23 22%,#bd842e 32%,#814b12 49%,#be8730 68%,#79450e 88%,#a46b21 100%)}
-.invitation-view #rsvp #guestGreeting,.invitation-view #rsvp .response-sheet h2,.invitation-view #rsvp .response-copy{font-weight:600;color:#69451b}
+.invitation-view #rsvp #guestGreeting,.invitation-view #rsvp .response-sheet h2,.invitation-view #rsvp .response-copy{color:#69451b}
 @media(max-height:690px){
- .invitation-view #blessings .scroll-cue{margin-top:12px}
- .invitation-view #couplePage .couple-composition{gap:3px}
+  .invitation-view #couplePage .couple-composition{gap:3px}
  .invitation-view #couplePage .person img{height:clamp(55px,12.5dvh,100px)}
  .invitation-view #couplePage .person-label,.invitation-view #couplePage .family-line{font-size:clamp(19px,5.2vw,24px)}
  .invitation-view #couplePage .full-name{font-size:clamp(17px,4.8vw,21px)}
@@ -1002,3 +1000,28 @@ body.invitation-view{background:#fffefa;color:var(--ink)}
  .invitation-view #venue .inverse{margin:3px auto;min-height:40px}
 }
 @media(prefers-reduced-motion:reduce){.invitation-view .wax,.invitation-view .tap{transition:none!important}}
+
+/* Smooth native page scrolling: no scroll-frame handlers or video blending. */
+.invitation-view #blessings.religious.invitation-page{
+ display:grid;grid-template-rows:minmax(min-content,1fr) auto;
+ justify-items:center;align-items:center;justify-content:stretch;row-gap:12px;
+ padding-bottom:max(clamp(75px,14dvh,145px),env(safe-area-inset-bottom));
+}
+.invitation-view #blessings .religious-content{align-self:center;min-width:0}
+.invitation-view #blessings #continueInvitation{
+ align-self:end;margin:0 auto;position:relative;
+}
+.invitation-view .petal-curtain{visibility:hidden;contain:layout paint}
+.invitation-view .petal-curtain.petal-in-view{visibility:visible}
+.invitation-view .petal-curtain .falling-petal,
+.invitation-view .petal-curtain .falling-petal:nth-child(5n){
+ animation-play-state:paused;will-change:auto;
+}
+.invitation-view .petal-curtain.petal-in-view .falling-petal,
+.invitation-view .petal-curtain.petal-in-view .falling-petal:nth-child(5n){
+ animation-play-state:running;will-change:transform,opacity;
+}
+.invitation-view.pause-petals .petal-curtain.petal-in-view .falling-petal{animation-play-state:paused;will-change:auto}
+@media(max-height:690px){
+ .invitation-view #blessings.religious.invitation-page{row-gap:8px;padding-bottom:max(13dvh,env(safe-area-inset-bottom))}
+}
