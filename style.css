@@ -768,3 +768,103 @@ body.invitation-view{margin:0;width:100%;height:100dvh;overflow:hidden;backgroun
  .invitation-view #functionPage .arch-composition .fine-rule{margin:5px auto}
  .invitation-view #functionPage .scroll-cue{margin:5px auto 0;flex-basis:28px}
 }
+
+/* White & Gold stationery — new original botanical artwork, approved swan scene. */
+.invitation-view{--ivory:#fffefa;--paper:#fff;--gold:#b88b3e;--ink:#654926;--champagne:#e9d8b5}
+body.invitation-view{background:#fffefa;color:var(--ink)}
+.invitation-view .stationery.invitation-page{
+ background:#fff url('/assets/white-embossed-texture.jpg') center/cover no-repeat;
+}
+.invitation-view #blessings,
+.invitation-view #couplePage,
+.invitation-view #rsvp,
+.invitation-view #closingPage{
+ background:#fff url('/assets/white-embossed-texture.jpg') center/cover no-repeat;
+}
+.invitation-view #blessings .classical-backdrop{
+ background-color:transparent;
+ background-image:url('/assets/white-gold-corners.svg'),url('/assets/white-gold-corners.svg');
+ background-position:center top,center bottom;
+ background-size:min(100%,620px) clamp(68px,16dvh,145px),min(100%,620px) clamp(68px,16dvh,145px);
+ background-repeat:no-repeat;
+}
+.invitation-view #blessings .classical-backdrop::after{
+ content:'';position:absolute;inset:12px;
+ border:1px solid #c5a26585;pointer-events:none;
+}
+.invitation-view #blessings.religious.invitation-page{
+ padding-top:max(clamp(76px,15dvh,135px),env(safe-area-inset-top));
+ padding-bottom:max(clamp(76px,15dvh,135px),env(safe-area-inset-bottom));
+ padding-inline:clamp(22px,7vw,70px);
+}
+.invitation-view #blessings .religious-content{max-width:min(740px,calc(100dvh * .64))}
+.invitation-view #blessings .religious-sheet{gap:clamp(12px,2.5dvh,24px)}
+.invitation-view #couplePage .couple-floral-backdrop{
+ background-color:transparent;
+ background-image:url('/assets/white-gold-garland.svg');
+ background-position:center bottom;
+ background-size:min(100%,560px) clamp(65px,15dvh,140px);
+ background-repeat:no-repeat;
+}
+.invitation-view #couplePage .couple-floral-backdrop::before{
+ content:'';position:absolute;top:0;left:0;right:0;height:clamp(65px,15dvh,140px);
+ transform:rotate(180deg);
+ background:url('/assets/white-gold-garland.svg') center bottom/min(100%,560px) 100% no-repeat;
+}
+.invitation-view #couplePage .couple-floral-backdrop::after{
+ content:'';position:absolute;inset:14px;border:1px solid #c5a26585;border-radius:120px 120px 16px 16px;pointer-events:none;
+}
+.invitation-view #couplePage{
+ padding-top:max(clamp(74px,15dvh,135px),env(safe-area-inset-top));
+ padding-bottom:max(clamp(70px,15dvh,130px),env(safe-area-inset-bottom));
+ padding-inline:clamp(20px,7vw,70px);
+}
+.invitation-view #couplePage .person-label,
+.invitation-view #couplePage .family-line,
+.invitation-view #couplePage .full-name,
+.invitation-view #couplePage .marriage-line{color:#795322}
+.invitation-view #functionPage{
+ background-color:#fffefa;
+ background-image:url('/assets/darees-gold-swans.webp'),url('/assets/white-embossed-texture.jpg');
+ background-position:center center,center center;
+ background-repeat:no-repeat;
+ background-size:min(100%,calc(100dvh * .563)) 100%,cover;
+ justify-content:center;
+ padding-top:max(15dvh,env(safe-area-inset-top));
+ padding-bottom:max(31dvh,env(safe-area-inset-bottom));
+ padding-inline:clamp(35px,13vw,100px);
+}
+.invitation-view #functionPage .arch-composition{width:min(100%,calc(100dvh * .39),420px)}
+.invitation-view #functionPage .arch-composition .function-title{font-size:clamp(29px,min(8.7vw,4.8dvh),55px);line-height:1.4}
+.invitation-view #functionPage .arch-composition h2{font-size:clamp(21px,min(5.8vw,3.5dvh),34px);color:#795322}
+.invitation-view #functionPage .arch-composition .hijri{font-size:clamp(17px,min(4.6vw,2.8dvh),25px);line-height:1.5;color:#795322}
+.invitation-view #functionPage .arch-date .date-number{font-size:clamp(66px,12dvh,118px);color:#a16b21;line-height:.9}
+.invitation-view #functionPage .arch-date .month{font-size:clamp(24px,3.8dvh,36px);color:#795322}
+.invitation-view #functionPage .arch-date .weekday,.invitation-view #functionPage .arch-date .year{color:#795322}
+.invitation-view #functionPage .scroll-cue{margin:8px auto 0}
+.invitation-view #rsvp .response-sheet{background:linear-gradient(145deg,#fff,#fffdf6);border:1px solid #c49c53;box-shadow:0 12px 36px #a37b3524}
+.invitation-view #rsvp #guestGreeting{color:#875d27}
+.invitation-view #rsvp .response-sheet h2{color:#a06a22}
+.invitation-view #rsvp .response-copy{color:#654926}
+.invitation-view #rsvpForm .choice{border:1px solid #d4bc8c;background:#fffefa;color:#654926}
+.invitation-view #rsvpForm .choice:last-child{border:1px solid #d4bc8c}
+.invitation-view #rsvpForm .choice:has(input:checked){background:#f5e9cc;border-color:#b88b3e}
+.invitation-view #rsvpForm input[type=radio]{accent-color:#af8138}
+.invitation-view #rsvpForm select{background:#fffdf6;border-color:#c5a265;color:#654926}
+.invitation-view #submitRsvp{background:linear-gradient(135deg,#b98c40,#906026);border-color:#b98c40;color:#fff}
+.invitation-view #closingPage .host-names .host-name,.invitation-view #closingPage .eyebrow,.invitation-view #closingPage .closing-date{color:#795322}
+.invitation-view .tap{background:#fffdf7;border-color:#c7a76b;color:#795322}
+.invitation-view dialog{background:#fffefa;border-color:#c49c53;color:#654926}
+.invitation-view .music{background:#fffefa;border-color:#c49c53;color:#795322}
+@media(max-height:690px){
+ .invitation-view #blessings.religious.invitation-page{padding-top:clamp(62px,12dvh,85px);padding-bottom:clamp(62px,12dvh,85px)}
+ .invitation-view #blessings .classical-backdrop{background-size:100% clamp(62px,12dvh,85px),100% clamp(62px,12dvh,85px)}
+ .invitation-view #couplePage{padding-top:clamp(58px,12dvh,82px);padding-bottom:clamp(58px,12dvh,82px)}
+ .invitation-view #couplePage .couple-floral-backdrop{background-size:100% clamp(58px,12dvh,82px)}
+ .invitation-view #couplePage .couple-floral-backdrop::before{height:clamp(58px,12dvh,82px)}
+ .invitation-view #functionPage{padding-top:12dvh;padding-bottom:29dvh}
+ .invitation-view #functionPage .arch-composition .function-title{font-size:clamp(25px,4.8dvh,36px)}
+ .invitation-view #functionPage .arch-composition .hijri{font-size:clamp(16px,2.8dvh,21px);margin-bottom:4px}
+ .invitation-view #functionPage .arch-date .date-number{font-size:clamp(54px,11dvh,88px)}
+ .invitation-view #functionPage .arch-date .month{font-size:clamp(21px,3.7dvh,28px)}
+}
