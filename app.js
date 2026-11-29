@@ -19,7 +19,7 @@ function petals(n=34,closing=false){
  const layer=$('petals');for(let i=0;i<n;i++){const p=document.createElement('i');p.className='petal';const angle=Math.random()*Math.PI*2,r=90+Math.random()*Math.max(innerWidth,innerHeight)*.7;
  p.style.setProperty('--x',Math.cos(angle)*r+'px');p.style.setProperty('--y',Math.sin(angle)*r+'px');p.style.setProperty('--spin',Math.random()*720-360+'deg');p.style.setProperty('--duration',2.5+Math.random()*2+'s');p.style.setProperty('--delay',Math.random()*.65+'s');if(closing){p.style.top='0';p.style.left=Math.random()*100+'%';}layer.append(p);p.addEventListener('animationend',()=>p.remove(),{once:true});}
 }
-async function loadFont(){try{const f=await document.fonts.load('24px Alkanz');if(!f.length)throw Error();}catch(e){document.documentElement.classList.add('font-missing');const p=document.createElement('div');p.className='font-warning';p.textContent='Preview only — Alkanz font has not been installed and verified.';$('letter').prepend(p);}}
+async function loadFont(){try{const f=await document.fonts.load('24px "Kanz-al-Marjaan"');if(!f.length)throw Error();}catch(e){document.documentElement.classList.add('font-missing');const p=document.createElement('div');p.className='font-warning';p.textContent='The Arabic font could not load. Please reload your invitation.';$('letter').prepend(p);}}
 function calendar(){
  const venue='Hatemi Retreats, Zainee Baugh, Lonavala, Maharashtra, India';
  const description='Darees & Paranwanu — Khadijah & Qutubuddin. Start 1 PM IST; end time not specified. https://maps.app.goo.gl/Fog3jcmgD3iV9pnt9';
