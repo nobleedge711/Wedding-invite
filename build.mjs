@@ -1,7 +1,7 @@
 import {existsSync, mkdirSync, copyFileSync, readFileSync, writeFileSync, rmSync} from 'node:fs';
 import {inflateRawSync} from 'node:zlib';
 const media=['paper.webp','bride.webp','groom.webp','monogram.webp','religious.webp','venue.jpg','venue.mp4'];
-const font=['alkanz.woff2','OFL.txt'];
+const font=['alkanz.woff2','FONT-LICENSE.txt'];
 const archive='wedding-media.zip';
 const maxFile=24*1024*1024;
 function crc32(bytes){let c=0xffffffff;for(const byte of bytes){c^=byte;for(let i=0;i<8;i++)c=(c>>>1)^((c&1)?0xedb88320:0);}return (c^0xffffffff)>>>0;}
@@ -33,7 +33,7 @@ if(process.argv.includes('--check-media')){console.log('Media archive verified: 
 const missingFont=font.filter(m=>!existsSync('assets/'+m));
 if(missingFont.length)throw Error('Release blocked: missing approved Al Kanz font or license: '+missingFont.join(', '));
 const fontBytes=readFileSync('assets/alkanz.woff2');if(fontBytes.length<48||fontBytes.subarray(0,4).toString()!=='wOF2')throw Error('Release blocked: invalid WOFF2 font');
-if(!readFileSync('assets/OFL.txt','utf8').trim())throw Error('Release blocked: empty font license');
+if(!readFileSync('assets/FONT-LICENSE.txt','utf8').trim())throw Error('Release blocked: empty font license');
 rmSync('dist',{recursive:true,force:true});mkdirSync('dist/assets',{recursive:true});
 for(const p of ['index.html','style.css','app.js','config.js','_redirects','_headers','robots.txt'])copyFileSync(p,'dist/'+p);
 for(const m of [...media,...font]){const p='assets/'+m;if(existsSync(p))copyFileSync(p,'dist/'+p);else writeFileSync('dist/'+p,imported.get(p));}
