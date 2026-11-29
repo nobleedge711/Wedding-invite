@@ -1,5 +1,5 @@
 import {readFileSync} from 'node:fs';
-async function runRegression(app, html) {
+async function runRegression(app, html, css) {
  const results=[];
  const check=(name,condition)=>{if(!condition)throw Error(name);results.push(name);};
  new Function(app);check('JavaScript syntax',true);
@@ -74,7 +74,7 @@ async function runRegression(app, html) {
  check('Continuous petals on blessings, combined names and function only', (html.match(/class="petal-curtain"/g)||[]).length===3&&app.includes('const total=60')&&!app.includes('petals-active')&&!app.includes('closedPetals')&&!html.slice(html.indexOf('id="closingPage"')).includes('petal-curtain'));
  check('Both SVG names appear on one page with connecting wording',html.slice(html.indexOf('id="couplePage"'),html.indexOf('id="functionPage"')).includes('/assets/bride.svg')&&html.slice(html.indexOf('id="couplePage"'),html.indexOf('id="functionPage"')).includes('/assets/groom.svg')&&html.includes('ني شادي مع')&&!html.includes('id="bridePage"')&&!html.includes('id="groomPage"'));
  check('Venue uses explicitly styled numeric time',html.includes('class="venue-time-digits">1:00</span>'));
- check('Rich floral art across stationery pages',(html.match(/class="garden-backdrop/g)||[]).length===5);
+ check('Classical reference on opening page; obsolete garden removed from all five pages',html.includes('/assets/classical-garden.jpg')&&!html.includes('class="garden-backdrop"')&&!html.includes('/assets/garden-scene.svg')&&(html.match(/class="classical-backdrop"/g)||[]).length===1&&(html.match(/class="classical-floral-edge"/g)||[]).length===2&&!html.includes('class="date-sprig"')&&!html.includes('class="rsvp-bouquet"'));
  const couple=html.slice(html.indexOf('id="couplePage"'),html.indexOf('id="functionPage"'));
  const envelope=html.slice(html.indexOf('id="envelope"'),html.indexOf('id="letter"'));
  check('Envelope contains original supplied replacement logo and welcome wording only',envelope.includes('/assets/new-monogram.webp')&&envelope.includes('ضيفنا العزيز')&&!envelope.includes('14 · 01 · 2027')&&!envelope.includes('/assets/monogram.webp'));
@@ -83,8 +83,11 @@ async function runRegression(app, html) {
  check('Venue overlay is shortened, calendar location retained',html.includes('Zainee Baugh<br>Lonavala</p>')&&app.includes('Lonavala, Maharashtra, India'));
  check('Closing uses requested Arabic salutation and same replacement logo',html.slice(html.indexOf('id="closingPage"')).includes('مع خالص الحب و غاية الاكرام')&&html.slice(html.indexOf('id="closingPage"')).includes('/assets/new-monogram.webp'));
  check('Envelope opens with garden fade and focus stays on first page',app.includes("document.body.classList.add('invitation-opening')")&&app.includes("$('blessings').focus({preventScroll:true})")&&!app.includes("$('guestGreeting').focus({preventScroll:true})"));
+ check('Gold wax imprint uses the new logo alpha mask; closing logo is unchanged',css.includes("mask:url('/assets/new-monogram.webp')")&&css.includes('.invitation-view .wax-imprint img{display:block;width:100%;height:100%;object-fit:contain;opacity:0}')&&html.includes('class="closing-monogram" src="/assets/new-monogram.webp"'));
+ check('Swan entrances last 2.5 seconds with wider gap',css.includes('transform 2.5s')&&css.includes('gap:clamp(22px,7vw,48px)')&&!css.includes('transform 1.55s'));
+ check('No illustrated garden scene requested by active stylesheet',!css.includes('/assets/garden-scene.svg')&&css.includes("url('/assets/classical-garden.jpg')"));
  return results;
 }
-const results=await runRegression(readFileSync('app.js','utf8'),readFileSync('index.html','utf8'));
+const results=await runRegression(readFileSync('app.js','utf8'),readFileSync('index.html','utf8'),readFileSync('style.css','utf8'));
 for(const name of results)console.log('PASS '+name);
 console.log(results.length+' regression checks passed. These are source-level tests with mocked DOM/RPC, not live browser or database tests.');
