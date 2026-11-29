@@ -1,8 +1,41 @@
-import {existsSync, mkdirSync, copyFileSync, cpSync, rmSync} from 'node:fs';
-const required=['assets/paper.webp','assets/bride.webp','assets/groom.webp','assets/monogram.webp','assets/religious.webp','assets/venue.jpg','assets/venue.mp4','assets/alkanz.woff2','assets/OFL.txt'];
-const missing=required.filter(p=>!existsSync(p));
-if(missing.length) throw Error('Release blocked; missing assets: '+missing.join(', '));
-rmSync('dist',{recursive:true,force:true});mkdirSync('dist');
+import {existsSync, mkdirSync, copyFileSync, readFileSync, writeFileSync, rmSync} from 'node:fs';
+import {inflateRawSync} from 'node:zlib';
+const media=['paper.webp','bride.webp','groom.webp','monogram.webp','religious.webp','venue.jpg','venue.mp4'];
+const font=['alkanz.woff2','OFL.txt'];
+const archive='wedding-media.zip';
+const maxFile=24*1024*1024;
+function crc32(bytes){let c=0xffffffff;for(const byte of bytes){c^=byte;for(let i=0;i<8;i++)c=(c>>>1)^((c&1)?0xedb88320:0);}return (c^0xffffffff)>>>0;}
+function unpackMedia(file){
+ const data=readFileSync(file);if(data.length>32*1024*1024)throw Error('Media archive exceeds 32 MB');
+ let end=-1;for(let p=data.length-22;p>=Math.max(0,data.length-65557);p--)if(data.readUInt32LE(p)===0x06054b50&&p+22+data.readUInt16LE(p+20)===data.length){end=p;break;}
+ if(end<0||data.readUInt16LE(end+4)||data.readUInt16LE(end+6))throw Error('Invalid ZIP directory');
+ const count=data.readUInt16LE(end+10), found=new Map();let p=data.readUInt32LE(end+16);
+ for(let i=0;i<count;i++){
+  if(p+46>end||data.readUInt32LE(p)!==0x02014b50)throw Error('Invalid ZIP entry');
+  const flags=data.readUInt16LE(p+8),method=data.readUInt16LE(p+10),crc=data.readUInt32LE(p+16),packed=data.readUInt32LE(p+20),size=data.readUInt32LE(p+24),n=data.readUInt16LE(p+28),x=data.readUInt16LE(p+30),comment=data.readUInt16LE(p+32),offset=data.readUInt32LE(p+42);
+  if(p+46+n+x+comment>end)throw Error('Invalid ZIP directory length');
+  const name=data.subarray(p+46,p+46+n).toString('utf8');p+=46+n+x+comment;
+  if(!media.some(m=>name==='assets/'+m))continue;
+  if(found.has(name)||flags&1||size>maxFile||packed>maxFile||offset+30>data.length||data.readUInt32LE(offset)!==0x04034b50)throw Error('Invalid media entry: '+name);
+  const begin=offset+30+data.readUInt16LE(offset+26)+data.readUInt16LE(offset+28);
+  if(begin+packed>data.length)throw Error('Truncated media: '+name);
+  const compressed=data.subarray(begin,begin+packed);
+  const bytes=method===0?compressed:method===8?inflateRawSync(compressed,{maxOutputLength:maxFile}):null;
+  if(!bytes||bytes.length!==size||crc32(bytes)!==crc)throw Error('Media checksum failed: '+name);
+  found.set(name,bytes);
+ }
+ return found;
+}
+const imported=existsSync(archive)?unpackMedia(archive):new Map();
+const missing=media.filter(m=>!existsSync('assets/'+m)&&!imported.has('assets/'+m));
+if(missing.length)throw Error('Missing media: '+missing.join(', ')+'. Upload wedding-media.zip to repository root.');
+if(process.argv.includes('--check-media')){console.log('Media archive verified: '+media.join(', '));process.exit(0);}
+const missingFont=font.filter(m=>!existsSync('assets/'+m));
+if(missingFont.length)throw Error('Release blocked: missing approved Al Kanz font or license: '+missingFont.join(', '));
+const fontBytes=readFileSync('assets/alkanz.woff2');if(fontBytes.length<48||fontBytes.subarray(0,4).toString()!=='wOF2')throw Error('Release blocked: invalid WOFF2 font');
+if(!readFileSync('assets/OFL.txt','utf8').trim())throw Error('Release blocked: empty font license');
+rmSync('dist',{recursive:true,force:true});mkdirSync('dist/assets',{recursive:true});
 for(const p of ['index.html','style.css','app.js','config.js','_redirects','_headers','robots.txt'])copyFileSync(p,'dist/'+p);
-cpSync('assets','dist/assets',{recursive:true});
-console.log('Static wedding release built. Verify all visual and content requirements before sharing links.');
+for(const m of [...media,...font]){const p='assets/'+m;if(existsSync(p))copyFileSync(p,'dist/'+p);else writeFileSync('dist/'+p,imported.get(p));}
+if(existsSync('assets/music.mp3'))copyFileSync('assets/music.mp3','dist/assets/music.mp3');
+console.log('Static wedding release built. Complete content and live-browser checks before sharing guest links.');
