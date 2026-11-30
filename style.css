@@ -773,13 +773,13 @@ body.invitation-view{margin:0;width:100%;height:100dvh;overflow:hidden;backgroun
 .invitation-view{--ivory:#fffefa;--paper:#fff;--gold:#b88b3e;--ink:#654926;--champagne:#e9d8b5}
 body.invitation-view{background:#fffefa;color:var(--ink)}
 .invitation-view .stationery.invitation-page{
- background:#fff url('/assets/white-embossed-texture.jpg') center/cover no-repeat;
+ background:#fff url('/assets/white-floral-embossed-v2.jpg') center/cover no-repeat;
 }
 .invitation-view #blessings,
 .invitation-view #couplePage,
 .invitation-view #rsvp,
 .invitation-view #closingPage{
- background:#fff url('/assets/white-embossed-texture.jpg') center/cover no-repeat;
+ background:#fff url('/assets/white-floral-embossed-v2.jpg') center/cover no-repeat;
 }
 .invitation-view #blessings .classical-backdrop{
  background-color:transparent;
@@ -825,7 +825,7 @@ body.invitation-view{background:#fffefa;color:var(--ink)}
 .invitation-view #couplePage .marriage-line{color:#795322}
 .invitation-view #functionPage{
  background-color:#fffefa;
- background-image:url('/assets/darees-gold-swans.webp'),url('/assets/white-embossed-texture.jpg');
+ background-image:url('/assets/darees-gold-swans.webp'),url('/assets/white-floral-embossed-v2.jpg');
  background-position:center center,center center;
  background-repeat:no-repeat;
  background-size:min(100%,calc(100dvh * .563)) 100%,cover;
@@ -919,7 +919,7 @@ body.invitation-view{background:#fffefa;color:var(--ink)}
 .invitation-view .wax{transition:opacity .95s .22s cubic-bezier(.42,0,.58,1)}
 .invitation-view .envelope.opening .wax{opacity:0}
 .invitation-view #blessings,.invitation-view #couplePage,.invitation-view #functionPage,.invitation-view #rsvp,.invitation-view #closingPage{background:#faf9f6}
-.invitation-view .soft-embossed-paper{position:absolute;inset:0;pointer-events:none;z-index:-2;background:url('/assets/white-embossed-texture.jpg') center/cover no-repeat;transform:none}
+.invitation-view .soft-embossed-paper{position:absolute;inset:0;pointer-events:none;z-index:-2;background:url('/assets/white-floral-embossed-v2.jpg') center/cover no-repeat;transform:none}
 .invitation-view #functionPage .white-floral-backdrop{position:absolute;inset:0;z-index:-1;pointer-events:none;background:transparent url('/assets/white-floral-border.jpg') center/100% 100% no-repeat;mix-blend-mode:multiply}
 .invitation-view #functionPage{padding-top:max(clamp(80px,15dvh,155px),env(safe-area-inset-top));padding-bottom:max(clamp(80px,15dvh,155px),env(safe-area-inset-bottom));padding-inline:clamp(20px,7vw,70px);justify-content:center}
 .invitation-view #functionPage .arch-composition{width:min(100%,520px);max-width:100%;background:none;border:0;outline:0}
@@ -1046,3 +1046,17 @@ body.invitation-view{background:#fffefa;color:var(--ink)}
 .invitation-view #rsvp #submitRsvp:disabled{
  -webkit-text-stroke:0;
 }
+
+/* Approved November 30 floral wallpaper and gold typography — guest pages only. */
+.invitation-view{--invitation-gold:#92631d;--invitation-light-gold:#ffe0a1}
+.invitation-view .soft-embossed-paper{background:#fff url('/assets/white-floral-embossed-v2.jpg') center/cover no-repeat;opacity:1;transform:none}
+.invitation-view #letter .stationery.invitation-page,
+.invitation-view #letter .stationery.invitation-page :is(h1,h2,h3,p,small,label,select,.eyebrow,.small,.scroll-label,.date-number,.month,.weekday,.year,.closing-date,.host-divider):not(.gold-foil):not(#rsvpError),
+.invitation-view #rsvp #guestCount,.invitation-view #rsvpForm .choice,
+.invitation-view .insert-welcome,.invitation-view .tap{color:var(--invitation-gold)!important}
+.invitation-view #letter .stationery.invitation-page .gold-foil{background-image:linear-gradient(115deg,#815114 0%,#a6752b 24%,#c49243 36%,#875515 51%,#bc8533 70%,#825013 90%,#a6752b 100%)}
+.invitation-view #venue .venue-overlay,.invitation-view #venue .venue-overlay :is(h2,p,small,.eyebrow,.scroll-label,.venue-time-digits,a){color:var(--invitation-light-gold)}
+.invitation-view #venue .inverse{border-color:#e6c580}
+.invitation-view #rsvp #submitRsvp{color:#fff}
+.invitation-view .music{color:var(--invitation-gold);background:#fffdf6;border-color:#bd9450;box-shadow:0 3px 12px #53351430;bottom:max(18px,env(safe-area-inset-bottom));right:max(18px,env(safe-area-inset-right))}
+.invitation-view .music[aria-pressed="false"]::after{content:'';position:absolute;width:24px;height:1px;background:currentColor;left:11px;top:23px;transform:rotate(-45deg)}
