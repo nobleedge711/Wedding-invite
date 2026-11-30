@@ -1089,3 +1089,11 @@ body.invitation-view{background:#fffefa;color:var(--ink)}
 
 /* Keep the original calligraphy artwork, text sizes, font weights and layouts intact. */
 .invitation-view .envelope.opening .insert-welcome{animation:none}
+
+/* Polished calligraphy: keep the original artwork geometry and relative sizing. */
+.invitation-view #blessings .religious-sheet img{
+ mix-blend-mode:normal;filter:none;opacity:1;
+}
+.invitation-view #couplePage .person img{
+ opacity:1;mix-blend-mode:normal;filter:drop-shadow(0 1px 1px #70450e45);
+}
