@@ -57,6 +57,22 @@ function populatePetalCurtains(){
   }curtain.append(fragment);
  }
 }
+// Playback starts in the envelope tap, before the asynchronous guest lookup.
+function startInvitationMusic(){
+ if(!C.music||music)return;
+ const toggle=$('musicToggle');music=new Audio(C.music);music.loop=true;music.preload='auto';
+ let wanted=true,fade=0,volume=.08;
+ const paint=()=>{const playing=!music.paused&&!music.ended;toggle.textContent=playing?'♪':'♫';toggle.dataset.muted=String(!playing);toggle.setAttribute('aria-label',playing?'Mute music':'Play music');toggle.setAttribute('aria-pressed',String(playing));};
+ const stopFade=()=>{if(fade){clearInterval(fade);fade=0;}};
+ const ramp=()=>{stopFade();try{music.volume=volume;}catch{}if(volume>=.6)return;fade=setInterval(()=>{volume=Math.min(.6,volume+.04);try{music.volume=volume;}catch{}if(volume>=.6)stopFade();},100);};
+ const play=()=>{if(!wanted||document.hidden||!music.paused)return;try{music.play().then(()=>{if(wanted&&!document.hidden&&!music.paused){ramp();paint();}}).catch(()=>paint());}catch{paint();}};
+ const pause=()=>{stopFade();music.pause();paint();};
+ music.addEventListener('play',paint);music.addEventListener('pause',paint);music.addEventListener('ended',paint);music.addEventListener('error',()=>{stopFade();paint();});
+ toggle.onclick=()=>{if(!music.paused){wanted=false;pause();}else{wanted=true;play();}};
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();else play();});
+ window.addEventListener('pagehide',pause);window.addEventListener('pageshow',play);
+ try{music.volume=volume;}catch{}show('musicToggle',true);paint();play();
+}
 function observe(){
  const video=$('venueVideo'),letter=$('letter');let videoVisible=false;
  const syncVideo=()=>{if(videoVisible&&!document.hidden){if(!video.getAttribute('src'))video.src=video.dataset.src;video.muted=true;video.play().catch(()=>{});}else video.pause();};
@@ -70,7 +86,7 @@ function observe(){
   if(e.isIntersecting)e.target.classList.add('visible');
  }),{root:letter,threshold:[0,.15,.35,.65]});
  document.querySelectorAll('.reveal').forEach(e=>observer.observe(e));observer.observe(video);
- document.addEventListener('visibilitychange',()=>{syncVideo();document.body.classList.toggle('pause-petals',document.hidden);if(document.hidden){if(music)music.pause();}else if(music&&$('musicToggle').dataset.muted!=='true')music.play().catch(()=>{});});
+ document.addEventListener('visibilitychange',()=>{syncVideo();document.body.classList.toggle('pause-petals',document.hidden);});
 }
 function publicGuest(reason='none'){return {guest_name:'',allocated:0,status:'pending',attending:0,closed:false,public_view:true,reason};}
 async function loadInvitationGuest(open){
@@ -85,8 +101,8 @@ function updateGreeting(){
 async function invitation(){
  guest=await loadInvitationGuest(false);
  document.body.classList.add('invitation-view');root.replaceChildren($('invitation').content.cloneNode(true));updateGreeting();renderRsvp();calendar();loadFont();populatePetalCurtains();const go=id=>$(id).scrollIntoView({behavior:reduced?'instant':'smooth',block:'start'});$('continueInvitation').onclick=()=>go('couplePage');document.querySelectorAll('.next-page').forEach(button=>button.onclick=()=>go(button.dataset.next));
- $('open').onclick=async()=>{if(busy)return;busy=true;$('open').disabled=true;guest=await loadInvitationGuest(true);
- updateGreeting();show('letter',true);renderRsvp();document.body.classList.add('invitation-opening');$('envelope').classList.add('opening');if(C.music){music=new Audio(C.music);music.loop=true;music.play().catch(()=>{});show('musicToggle',true);$('musicToggle').onclick=()=>{if(music.paused){music.play().catch(()=>{});$('musicToggle').dataset.muted='false';$('musicToggle').ariaLabel='Mute music';}else{music.pause();$('musicToggle').dataset.muted='true';$('musicToggle').ariaLabel='Unmute music';}};}
+ $('open').onclick=async()=>{if(busy)return;busy=true;$('open').disabled=true;startInvitationMusic();guest=await loadInvitationGuest(true);
+ updateGreeting();show('letter',true);renderRsvp();document.body.classList.add('invitation-opening');$('envelope').classList.add('opening');
  observe();setTimeout(()=>{$('envelope').remove();$('blessings').focus({preventScroll:true});},reduced?0:2650);busy=false;};
 }
 function stats(data){const a=data.filter(x=>!x.revoked),accepted=a.filter(x=>x.status==='accepted'),declined=a.filter(x=>x.status==='declined'),pending=a.filter(x=>x.status==='pending'),sum=(r,k)=>r.reduce((v,x)=>v+Number(x[k]||0),0);
