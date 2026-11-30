@@ -103,7 +103,7 @@ function goldReligious(source){
  const flags=source.readUInt32LE(21);
  if(!(flags&0x10000000))throw Error('Religious artwork must retain transparency');
  const width=(flags&0x3fff)+1,height=((flags>>>14)&0x3fff)+1;
- const filter='<filter id="religiousGold" x="-3%" y="-3%" width="106%" height="106%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="1.2" result="halo"/><feFlood flood-color="#fffdf7" flood-opacity=".6" result="paper"/><feComposite in="paper" in2="halo" operator="in" result="softBacking"/><feFlood flood-color="#815b1f" result="gold"/><feComposite in="gold" in2="SourceAlpha" operator="in" result="lettering"/><feMerge><feMergeNode in="softBacking"/><feMergeNode in="lettering"/></feMerge></filter>';
+ const filter='<filter id="religiousGold" x="-3%" y="-3%" width="106%" height="106%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="1.2" result="halo"/><feFlood flood-color="#fffdf7" flood-opacity=".6" result="paper"/><feComposite in="paper" in2="halo" operator="in" result="softBacking"/><feFlood flood-color="#684711" result="gold"/><feComposite in="gold" in2="SourceAlpha" operator="in" result="lettering"/><feMerge><feMergeNode in="softBacking"/><feMergeNode in="lettering"/></feMerge></filter>';
  return '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 '+width+' '+height+'" width="'+width+'" height="'+height+'"><defs>'+filter+'</defs><image width="'+width+'" height="'+height+'" filter="url(#religiousGold)" xlink:href="data:image/webp;base64,'+source.toString('base64')+'"/></svg>';
 }
 for(const name of ['bride','groom'])writeFileSync('dist/assets/'+name+'-polished.svg',polishedName(readFileSync('dist/assets/'+name+'.svg')));
