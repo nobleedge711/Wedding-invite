@@ -1027,7 +1027,7 @@ body.invitation-view{background:#fffefa;color:var(--ink)}
 }
 
 /* Approved November 30 floral wallpaper and gold typography — guest pages only. */
-.invitation-view{--invitation-gold:#806000;--invitation-light-gold:#ffe0a1}
+.invitation-view{--invitation-gold:#846024;--invitation-light-gold:#ffe0a1}
 .invitation-view .soft-embossed-paper{background:#fff url('/assets/white-floral-embossed-v2.jpg') center/cover no-repeat;opacity:1;transform:none}
 .invitation-view #letter .stationery.invitation-page,
 .invitation-view #letter .stationery.invitation-page :is(h1,h2,h3,p,small,label,select,.eyebrow,.small,.scroll-label,.date-number,.month,.weekday,.year,.closing-date,.host-divider):not(.gold-foil):not(#rsvpError),
@@ -1040,10 +1040,9 @@ body.invitation-view{background:#fffefa;color:var(--ink)}
 .invitation-view .music{color:var(--invitation-gold);background:#fffdf6;border-color:#bd9450;box-shadow:0 3px 12px #53351430;bottom:max(18px,env(safe-area-inset-bottom));right:max(18px,env(safe-area-inset-right))}
 .invitation-view .music[aria-pressed="false"]::after{content:'';position:absolute;width:24px;height:1px;background:currentColor;left:11px;top:23px;transform:rotate(-45deg)}
 
-/* 24K foil — tested over the supplied embossed floral paper. */
+/* Reference-frame gold — softly burnished, no striped highlights or outlines. */
 .invitation-view{
- --foil-edge:#8b6800;
- --foil-gradient:linear-gradient(172deg,#8b6800 0%,#b38a08 22%,#ffe36b 38%,#d4af37 46%,#987100 51%,#b68b00 70%,#f1ca42 88%,#967000 100%);
+ --foil-gradient:linear-gradient(180deg,#876125 0%,#a8813e 36%,#987338 65%,#79551e 100%);
 }
 .invitation-view #letter .stationery.invitation-page,
 .invitation-view .insert-welcome,.invitation-view .tap{
@@ -1051,7 +1050,7 @@ body.invitation-view{background:#fffefa;color:var(--ink)}
 }
 .invitation-view #letter .stationery.invitation-page :is(p,label,small,.scroll-label,.eyebrow,.year,.weekday),
 .invitation-view #rsvp #guestCount{
- text-shadow:0 0 2px #fff,0 0 3px #fff;
+ text-shadow:none;
 }
 .invitation-view #letter .stationery.invitation-page :is(.gold-foil,.date-number,.month,h1,h2,.host-name,.marriage-line),
 .invitation-view .insert-welcome{
@@ -1067,23 +1066,26 @@ body.invitation-view{background:#fffefa;color:var(--ink)}
   background-repeat:no-repeat;
   -webkit-background-clip:text;background-clip:text;
   -webkit-text-fill-color:transparent;
-  -webkit-text-stroke:.45px var(--foil-edge);
+  -webkit-text-stroke:0;
   text-shadow:none;
-  filter:drop-shadow(0 .5px 0 #80600040);
+  filter:drop-shadow(0 .5px 0 #79531b35);
  }
 }
 .invitation-view #letter .stationery.invitation-page :is(.scroll-label,.eyebrow,.small,.year,.weekday),
 .invitation-view #rsvpForm .choice,.invitation-view #rsvpForm select{
- color:#765800!important;
+ color:#79571f!important;
  -webkit-text-stroke:0;
 }
 .invitation-view #rsvp #rsvpError{color:#9c2f24;text-shadow:none;-webkit-text-stroke:0}
 .invitation-view #rsvp #submitRsvp,.invitation-view #rsvp #submitRsvp:disabled{
  -webkit-text-fill-color:currentColor;-webkit-text-stroke:0;text-shadow:none;
 }
-.invitation-view .music,.invitation-view .music[aria-pressed="false"]{color:#8b6800}
+.invitation-view .music,.invitation-view .music[aria-pressed="false"]{color:#846024}
 @media(forced-colors:active){
  .invitation-view #letter .stationery.invitation-page :is(.gold-foil,.date-number,.month,h1,h2,.host-name,.marriage-line),.invitation-view .insert-welcome{
   background:none;-webkit-text-fill-color:CanvasText;-webkit-text-stroke:0;filter:none;
  }
 }
+
+/* Keep the original calligraphy artwork, text sizes, font weights and layouts intact. */
+.invitation-view .envelope.opening .insert-welcome{animation:none}
