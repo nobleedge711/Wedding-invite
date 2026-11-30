@@ -1097,3 +1097,98 @@ body.invitation-view{background:#fffefa;color:var(--ink)}
 .invitation-view #couplePage .person img{
  opacity:1;mix-blend-mode:normal;filter:drop-shadow(0 1px 1px #70450e45);
 }
+
+/* Readability edition — larger guest typography, deeper gold, natural content height. */
+.invitation-view{
+ --reading-gold:#684711;
+ --reading-gold-detail:#71501a;
+ font-size:clamp(21px,5.7vw,26px);
+ line-height:1.5;
+}
+.invitation-view #letter .stationery.invitation-page{
+ height:auto;min-height:100dvh;overflow:visible;
+ color:var(--reading-gold)!important;
+}
+.invitation-view #letter .stationery.invitation-page :is(h1,h2,h3,p,small,label,select,.eyebrow,.small,.scroll-label,.date-number,.month,.weekday,.year,.closing-date,.host-divider):not(#rsvpError),
+.invitation-view #rsvp #guestCount,.invitation-view #rsvpForm .choice,.invitation-view #rsvpForm select,
+.invitation-view .insert-welcome,.invitation-view .tap{
+ color:var(--reading-gold)!important;
+ -webkit-text-fill-color:currentColor;
+ -webkit-text-stroke:0;
+}
+.invitation-view #letter .stationery.invitation-page :is(.gold-foil,.date-number,.month,h1,h2,.host-name,.marriage-line),
+.invitation-view .insert-welcome{
+ background:none;filter:none;text-shadow:none;
+}
+.invitation-view .tap{font-size:clamp(19px,5.2vw,24px)}
+.invitation-view .insert-welcome{font-size:clamp(32px,9vw,54px)}
+.invitation-view #blessings.religious.invitation-page{
+ padding-inline:clamp(5px,1.5vw,20px);
+ padding-top:max(clamp(68px,12dvh,116px),env(safe-area-inset-top));
+ padding-bottom:max(clamp(68px,12dvh,116px),env(safe-area-inset-bottom));
+ grid-template-rows:minmax(min-content,1fr) auto;
+}
+.invitation-view #blessings .religious-content{
+ width:100%;max-width:780px;
+}
+.invitation-view #blessings .religious-sheet{width:100%;max-width:none;gap:clamp(20px,3.5dvh,36px)}
+.invitation-view #blessings .religious-sheet .religious-blessing{width:min(86%,460px);max-width:none}
+.invitation-view #blessings .religious-sheet :is(.religious-ayat,.religious-intro){width:100%;max-width:none;height:auto;max-height:none}
+.invitation-view #blessings .classical-backdrop{background-size:118% 100%}
+.invitation-view #blessings .religious-sheet img{flex-shrink:0}
+.invitation-view #couplePage{
+ padding-inline:clamp(13px,4vw,44px);
+ padding-top:max(clamp(68px,12dvh,120px),env(safe-area-inset-top));
+ padding-bottom:max(clamp(68px,12dvh,120px),env(safe-area-inset-bottom));
+}
+.invitation-view #couplePage .person-label,.invitation-view #couplePage .family-line{font-size:clamp(24px,6.7vw,38px);line-height:1.4}
+.invitation-view #couplePage .full-name{font-size:clamp(22px,5.9vw,32px);line-height:1.25}
+.invitation-view #couplePage .marriage-line{font-size:clamp(29px,7.8vw,43px);line-height:1.4}
+.invitation-view #functionPage{
+ padding-inline:clamp(14px,4vw,48px);
+ padding-top:max(clamp(65px,12dvh,120px),env(safe-area-inset-top));
+ padding-bottom:max(clamp(65px,12dvh,120px),env(safe-area-inset-bottom));
+}
+.invitation-view #functionPage .arch-composition{width:min(100%,620px)}
+.invitation-view #functionPage .arch-composition .function-title{font-size:clamp(43px,12.2vw,75px);line-height:1.35}
+.invitation-view #functionPage .arch-composition h2{font-size:clamp(30px,8.4vw,49px);line-height:1.15}
+.invitation-view #functionPage .arch-composition .hijri{font-size:clamp(25px,6.7vw,36px);line-height:1.55}
+.invitation-view #functionPage .arch-date .weekday,.invitation-view #functionPage .arch-date .year{font-size:clamp(19px,5vw,26px)}
+.invitation-view #functionPage .arch-date .date-number{font-size:clamp(96px,17dvh,165px)}
+.invitation-view #functionPage .arch-date .month{font-size:clamp(34px,6dvh,54px)}
+.invitation-view #venue.venue.invitation-page{height:auto;min-height:100dvh}
+.invitation-view #venue .venue-overlay{width:min(100%,600px);padding-inline:15px}
+.invitation-view #venue .venue-overlay h2{font-size:clamp(56px,15vw,92px);line-height:.95}
+.invitation-view #venue .venue-location{font-size:clamp(23px,6vw,33px)}
+.invitation-view #venue .time{font-size:clamp(39px,10vw,58px)}
+.invitation-view #venue .time small{font-size:.49em}
+.invitation-view #venue .arabic{font-size:clamp(28px,7.5vw,40px)}
+.invitation-view #venue .eyebrow{font-size:clamp(13px,3.5vw,17px)}
+.invitation-view #venue .inverse{font-size:clamp(17px,4.5vw,22px);min-height:48px;padding:10px 16px}
+.invitation-view #venue .venue-overlay{color:#ffe0a1;text-shadow:0 2px 5px #211407d9}
+.invitation-view #rsvp{padding-inline:clamp(12px,4vw,45px)}
+.invitation-view #rsvp .response-sheet{width:100%;max-width:540px;padding:clamp(18px,4dvh,34px) clamp(12px,4vw,30px)}
+.invitation-view #rsvp #guestGreeting{font-size:clamp(32px,8.7vw,48px);line-height:1.15}
+.invitation-view #rsvp .response-sheet h2{font-size:clamp(47px,12.5vw,73px);line-height:1.1}
+.invitation-view #rsvp .response-copy{font-size:clamp(23px,6vw,30px);line-height:1.35}
+.invitation-view #rsvpBody p.small,.invitation-view #rsvpBody label{font-size:clamp(19px,5.2vw,25px);line-height:1.4}
+.invitation-view #rsvpForm .choice,.invitation-view #rsvpForm select{font-size:clamp(21px,5.5vw,27px);min-height:48px;white-space:normal}
+.invitation-view #rsvp #submitRsvp,.invitation-view #rsvp #submitRsvp:disabled{font-size:clamp(19px,5.2vw,24px);min-height:48px;color:#fff!important;-webkit-text-fill-color:currentColor;background:#79551b}
+.invitation-view #rsvp #rsvpError{font-size:17px;color:#9c2f24}
+.invitation-view #closingPage{padding-inline:clamp(14px,4vw,50px);padding-top:max(clamp(65px,12dvh,120px),env(safe-area-inset-top));padding-bottom:max(clamp(65px,12dvh,120px),env(safe-area-inset-bottom))}
+.invitation-view #closingPage .host-names .host-name{font-size:clamp(37px,10vw,62px);line-height:1.5}
+.invitation-view #closingPage .closing-arabic{font-size:clamp(40px,10.7vw,66px);line-height:1.45}
+.invitation-view #closingPage .eyebrow,.invitation-view #closingPage .closing-date{font-size:clamp(18px,4.8vw,25px)}
+.invitation-view #letter .scroll-cue .scroll-label{font-size:13px}
+.invitation-view #letter .stationery.invitation-page .scroll-arrow{border-color:var(--reading-gold-detail)}
+.invitation-view dialog{font-size:21px;color:var(--reading-gold)}
+.invitation-view dialog h2{font-size:30px}
+.invitation-view dialog .actions button{font-size:18px;min-height:44px}
+@media(min-width:800px){
+ .invitation-view #blessings .classical-backdrop{background-size:min(100%,840px) 100%}
+}
+@media(forced-colors:active){
+ .invitation-view #letter .stationery.invitation-page :is(h1,h2,h3,p,small,label,select,.eyebrow,.small,.scroll-label,.date-number,.month,.weekday,.year,.closing-date,.host-divider):not(#rsvpError){
+ color:CanvasText!important;-webkit-text-fill-color:CanvasText;
+ }
+}
