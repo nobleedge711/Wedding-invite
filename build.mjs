@@ -88,4 +88,24 @@ rmSync('dist',{recursive:true,force:true});mkdirSync('dist/assets',{recursive:tr
 for(const p of ['index.html','style.css','app.js','config.js','_redirects','_headers','robots.txt','wedding.ics'])copyFileSync(p,'dist/'+p);
 for(const m of [...media,...artwork,...gardenArt,...classicalArt,...textureArt,...brightArt,...pillarArt,...archArt,...whiteGoldArt,...whiteFlowerArt,...finalArt,...font]){const p='assets/'+m;if(existsSync(p))copyFileSync(p,'dist/'+p);else writeFileSync('dist/'+p,imported.get(p));}
 
+// Retain the exact original vector path and image alpha; only change the metal finish.
+function polishedName(source){
+ const text=source.toString('utf8');
+ const gradient=/<linearGradient id="gold"[^>]*>[\s\S]*?<\/linearGradient>/;
+ if(!gradient.test(text)||!text.includes('<path fill="url(#gold)"'))throw Error('Unexpected calligraphy SVG');
+ const metal='<linearGradient id="gold" x1=".10" y1="0" x2=".80" y2="1"><stop offset="0" stop-color="#8a5914"/><stop offset=".22" stop-color="#b98224"/><stop offset=".43" stop-color="#f5d17b"/><stop offset=".58" stop-color="#d8a648"/><stop offset=".79" stop-color="#9d681b"/><stop offset="1" stop-color="#d4a74d"/></linearGradient>';
+ const bevel='<filter id="polishedMetal" x="-12%" y="-12%" width="124%" height="124%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="2.1" result="soft"/><feOffset in="soft" dx="4.5" dy="5.5" result="shiftDown"/><feComposite in="SourceAlpha" in2="shiftDown" operator="out" result="upperRim"/><feFlood flood-color="#fff1b8" flood-opacity=".95" result="light"/><feComposite in="light" in2="upperRim" operator="in" result="litRim"/><feOffset in="soft" dx="-4.5" dy="-5.5" result="shiftUp"/><feComposite in="SourceAlpha" in2="shiftUp" operator="out" result="lowerRim"/><feFlood flood-color="#70450e" flood-opacity=".92" result="shade"/><feComposite in="shade" in2="lowerRim" operator="in" result="darkRim"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="darkRim"/><feMergeNode in="litRim"/></feMerge></filter>';
+ return text.replace(gradient,metal+bevel).replace('<path fill="url(#gold)"','<path filter="url(#polishedMetal)" fill="url(#gold)"');
+}
+function goldReligious(source){
+ // The existing three artwork files are lossless WebP with an alpha channel.
+ if(source.toString('ascii',0,4)!=='RIFF'||source.toString('ascii',12,16)!=='VP8L'||source[20]!==0x2f)throw Error('Unexpected religious artwork format');
+ const flags=source.readUInt32LE(21);
+ if(!(flags&0x10000000))throw Error('Religious artwork must retain transparency');
+ const width=(flags&0x3fff)+1,height=((flags>>>14)&0x3fff)+1;
+ const filter='<filter id="religiousGold" x="-3%" y="-3%" width="106%" height="106%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="1.2" result="halo"/><feFlood flood-color="#fffdf7" flood-opacity=".6" result="paper"/><feComposite in="paper" in2="halo" operator="in" result="softBacking"/><feFlood flood-color="#815b1f" result="gold"/><feComposite in="gold" in2="SourceAlpha" operator="in" result="lettering"/><feMerge><feMergeNode in="softBacking"/><feMergeNode in="lettering"/></feMerge></filter>';
+ return '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 '+width+' '+height+'" width="'+width+'" height="'+height+'"><defs>'+filter+'</defs><image width="'+width+'" height="'+height+'" filter="url(#religiousGold)" xlink:href="data:image/webp;base64,'+source.toString('base64')+'"/></svg>';
+}
+for(const name of ['bride','groom'])writeFileSync('dist/assets/'+name+'-polished.svg',polishedName(readFileSync('dist/assets/'+name+'.svg')));
+for(const name of ['religious-blessing','religious-ayat','religious-intro'])writeFileSync('dist/assets/'+name+'-gold.svg',goldReligious(readFileSync('dist/assets/'+name+'.webp')));
 console.log('Static wedding release built. Complete content and live-browser checks before sharing guest links.');
