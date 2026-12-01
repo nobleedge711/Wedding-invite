@@ -1504,3 +1504,43 @@ body.invitation-view{background:#fffefa;color:var(--ink)}
 
 /* Traced marriage connector — standalone vector, independent of maroon typography. */
 .invitation-view #letter #couplePage .couple-connector .marriage-calligraphy{display:block;flex:0 1 auto;width:clamp(104px,36vw,175px);height:auto;max-height:clamp(44px,8dvh,74px);max-width:62%;object-fit:contain;margin:0;opacity:1;mix-blend-mode:normal;filter:none}
+
+/* Coordinated ten-point refinement — December 2. All selected text uses solid gold. */
+.invitation-view #envelope .letter-insert .insert-welcome,
+.invitation-view #letter #blessings .first-verse .verse-line,
+.invitation-view #letter #functionPage .arch-composition .function-title,
+.invitation-view #letter #closingPage.stationery.invitation-page .host-names > p:is(.closing-arabic,.eyebrow){
+ color:#94641b!important;-webkit-text-fill-color:#94641b!important;background:none!important;
+ -webkit-background-clip:border-box;background-clip:border-box;-webkit-text-stroke:0;
+ text-shadow:none!important;filter:none!important;
+}
+.invitation-view #letter #blessings .live-religious .first-bismillah{width:100%;line-height:1}
+.invitation-view #letter #blessings .first-bismillah .bismillah-art{display:block;width:min(100%,500px);height:auto;margin:0 auto;max-width:100%;opacity:1;mix-blend-mode:normal}
+.invitation-view #letter #blessings .live-religious .first-intro{font-size:clamp(20px,5.5vw,32px);line-height:1.6;overflow-wrap:break-word}
+.invitation-view #letter #couplePage .couple-composition{gap:clamp(12px,2.4dvh,24px)}
+.invitation-view #letter #couplePage .couple-connector{margin:0}
+.invitation-view #letter #couplePage .couple-connector .marriage-calligraphy{width:clamp(91px,30vw,145px);max-height:clamp(38px,6.8dvh,62px);height:auto}
+.invitation-view #letter #functionPage .arch-composition h2{font-family:'Bodoni Moda',Georgia,serif;font-style:normal;font-weight:500!important;font-size:clamp(27px,min(7.8vw,5.6dvh),46px);line-height:1.18;letter-spacing:-.025em}
+.invitation-view #letter #functionPage .arch-date :is(.date-number,.month){font-family:'Cormorant Garamond',Georgia,serif;font-weight:500!important;font-style:normal}
+.invitation-view #letter #functionPage .arch-date :is(.weekday,.year){font-family:system-ui,sans-serif;font-weight:500!important;font-size:clamp(13px,3.6vw,19px);letter-spacing:.16em}
+.invitation-view #letter #venue .venue-overlay h2{font-family:'Cormorant Garamond',Georgia,serif;font-size:clamp(38px,min(11vw,6.8dvh),55px);font-weight:500!important;line-height:.94;letter-spacing:-.015em;margin:0 0 8px}
+.invitation-view #letter #venue .venue-overlay .eyebrow{font-family:system-ui,sans-serif;font-size:10px;font-weight:500!important;letter-spacing:.19em;margin-bottom:9px}
+.invitation-view #letter #venue .venue-overlay .venue-location{font-family:system-ui,sans-serif;font-size:clamp(13px,3.7vw,17px);font-weight:400!important;line-height:1.4;letter-spacing:.045em}
+.invitation-view #letter #venue .venue-overlay .time{font-family:'Bodoni Moda',Georgia,serif;font-size:clamp(28px,8vw,40px);font-weight:500!important;line-height:1.12;letter-spacing:0}
+.invitation-view #letter #venue .venue-overlay .time .venue-time-digits{font-weight:500!important}
+.invitation-view #letter #venue .venue-overlay .time small{font-family:system-ui,sans-serif;font-weight:500!important;font-size:.36em;letter-spacing:.12em}
+.invitation-view #letter #venue .venue-overlay .arabic{font-weight:400!important}
+.invitation-view #letter #venue .venue-overlay a.inverse{font-family:system-ui,sans-serif;font-size:11px;font-weight:500!important;letter-spacing:.035em;line-height:1.25;text-transform:none}
+.invitation-view #letter #venue .venue-overlay a.inverse span{font-weight:500!important}
+.invitation-view #letter #closingPage .closing-date{font-family:'Bodoni Moda',Georgia,serif;font-weight:500!important;font-size:clamp(24px,6.5vw,36px);letter-spacing:.085em;font-variant-numeric:lining-nums tabular-nums}
+@media(max-height:620px){
+ .invitation-view #letter #venue .venue-overlay h2{font-size:34px}
+ .invitation-view #letter #venue .venue-overlay .time{font-size:26px}
+ .invitation-view #letter #couplePage .couple-composition{gap:10px}
+}
+@media(forced-colors:active){
+ .invitation-view #envelope .letter-insert .insert-welcome,
+ .invitation-view #letter #blessings .first-verse .verse-line,
+ .invitation-view #letter #functionPage .arch-composition .function-title,
+ .invitation-view #letter #closingPage.stationery.invitation-page .host-names > p:is(.closing-arabic,.eyebrow){color:CanvasText!important;-webkit-text-fill-color:CanvasText!important}
+}
