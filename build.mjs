@@ -103,4 +103,9 @@ function polishedName(source){
  return text.replace(gradient,metal+bevel).replace('<path fill="url(#gold)"','<path filter="url(#polishedMetal)" fill="url(#gold)"');
 }
 for(const name of ['bride','groom'])writeFileSync('dist/assets/'+name+'-polished.svg',polishedName(readFileSync('dist/assets/'+name+'.svg')));
+// Self-hosted Bodoni Moda, SIL OFL 1.1; upstream google/fonts blob c5d582f8003ae692761dd8e9ce69de23cb9fea53.
+const bodoniFont=Buffer.from(readFileSync('assets/bodoni-moda.ttf.b64','utf8'),'base64');
+if(bodoniFont.length!==162104||bodoniFont.readUInt32BE(0)!==0x00010000)throw Error('Invalid bundled Bodoni Moda font');
+writeFileSync('dist/assets/bodoni-moda.ttf',bodoniFont);
+copyFileSync('assets/BODONI-MODA-LICENSE.txt','dist/assets/BODONI-MODA-LICENSE.txt');
 console.log('Static wedding release built. Complete content and live-browser checks before sharing guest links.');
