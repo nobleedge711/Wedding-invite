@@ -1319,3 +1319,53 @@ body.invitation-view{background:#fffefa;color:var(--ink)}
 .invitation-view #letter #venue .venue-overlay .next-chevron{filter:drop-shadow(0 1px 2px #160d08)}
 @media(max-height:690px){.invitation-view #letter #blessings.religious.invitation-page{--opening-flower-band:clamp(76px,12dvh,98px)}}
 @media(forced-colors:active){.invitation-view #letter #venue .venue-overlay :is(h2,p,small,.eyebrow,.venue-time-digits,a,button,.next-chevron){color:CanvasText!important;background:Canvas;text-shadow:none}}
+
+/* Opening page: actual floral bands in normal flow, not duplicated background layers. */
+.invitation-view #letter #blessings.religious.invitation-page{
+ --opening-band:clamp(84px,14dvh,145px);
+ display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+ gap:0;height:auto;min-height:100dvh;max-height:none;overflow:visible;padding:0;
+}
+.invitation-view #letter #blessings .opening-floral-band{
+ position:relative;flex:0 0 var(--opening-band);height:var(--opening-band);
+ width:100%;max-width:760px;z-index:1;pointer-events:none;
+ background-image:url('/assets/white-floral-border.jpg');background-repeat:no-repeat;
+ background-size:100% 100dvh;mix-blend-mode:multiply;
+}
+.invitation-view #letter #blessings .opening-floral-top{background-position:center top}
+.invitation-view #letter #blessings .opening-floral-bottom{background-position:center bottom;margin-top:auto}
+.invitation-view #letter #blessings .religious-content{
+ flex:none;width:100%;max-width:760px;min-width:0;align-self:center;
+ padding:clamp(16px,2.8dvh,28px) clamp(14px,4.5vw,36px) 0;
+ box-sizing:border-box;position:relative;z-index:2;
+}
+.invitation-view #letter #blessings .religious-sheet.live-religious{
+ display:flex;flex-direction:column;align-items:center;width:100%;min-width:0;
+ gap:clamp(13px,2.1dvh,22px);margin:0;
+}
+.invitation-view #letter #blessings .live-religious p{
+ margin:0;text-shadow:none;max-width:100%;
+}
+.invitation-view #letter #blessings .live-religious .first-bismillah{
+ font-size:clamp(40px,11vw,68px);line-height:1.35;font-weight:700!important;
+}
+.invitation-view #letter #blessings .live-religious .first-praise{
+ font-size:clamp(30px,8vw,48px);line-height:1.4;font-weight:700!important;
+}
+.invitation-view #letter #blessings .live-religious .first-verse{
+ font-size:clamp(18px,5.6vw,36px);line-height:1.45;white-space:nowrap;
+ width:100%;min-width:0;font-weight:700!important;
+}
+.invitation-view #letter #blessings .first-verse .verse-line{
+ display:inline-block;max-width:none;white-space:nowrap;font-weight:700!important;
+}
+.invitation-view #letter #blessings .live-religious .first-intro{
+ font-size:clamp(22px,5.9vw,34px);line-height:1.62;font-weight:700!important;
+}
+.invitation-view #letter #blessings #continueInvitation{
+ flex:0 0 48px;align-self:center;margin:clamp(8px,1.6dvh,16px) auto 12px;
+}
+.invitation-view #letter #blessings .petal-curtain{
+ z-index:0;opacity:.7;-webkit-mask-image:linear-gradient(90deg,#000 0%,#000 5%,transparent 10%,transparent 90%,#000 95%,#000 100%);
+ mask-image:linear-gradient(90deg,#000 0%,#000 5%,transparent 10%,transparent 90%,#000 95%,#000 100%);
+}
