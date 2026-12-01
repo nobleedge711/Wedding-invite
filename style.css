@@ -1109,7 +1109,7 @@ body.invitation-view{background:#fffefa;color:var(--ink)}
  height:auto;min-height:100dvh;overflow:visible;
  color:var(--reading-gold)!important;
 }
-.invitation-view #letter .stationery.invitation-page :is(h1,h2,h3,p,small,label,select,.eyebrow,.small,.scroll-label,.date-number,.month,.weekday,.year,.closing-date,.host-divider):not(#rsvpError),
+.invitation-view #letter .stationery.invitation-page :is(h1,h2,h3,p,small,label,select,.eyebrow,.small,.scroll-label,.date-number,.month,.weekday,.year,.closing-date,.host-divider):not(#rsvpError):not(.function-title),
 .invitation-view #rsvp #guestCount,.invitation-view #rsvpForm .choice,.invitation-view #rsvpForm select,
 .invitation-view .insert-welcome,.invitation-view .tap{
  color:var(--reading-gold)!important;
@@ -1186,7 +1186,7 @@ body.invitation-view{background:#fffefa;color:var(--ink)}
 /* December ivory & maroon edition — original gold name artwork retained. */
 .invitation-view{--reading-gold:#600c24;--reading-gold-detail:#600c24;--invitation-gold:#600c24;--invitation-light-gold:#600c24;--maroon:#600c24}
 .invitation-view #letter .stationery.invitation-page{color:var(--maroon)!important}
-.invitation-view #letter .stationery.invitation-page :is(h1,h2,h3,p,small,label,select,.eyebrow,.small,.scroll-label,.date-number,.month,.weekday,.year,.closing-date,.host-divider):not(#rsvpError),
+.invitation-view #letter .stationery.invitation-page :is(h1,h2,h3,p,small,label,select,.eyebrow,.small,.scroll-label,.date-number,.month,.weekday,.year,.closing-date,.host-divider):not(#rsvpError):not(.function-title),
 .invitation-view #rsvp #guestCount,.invitation-view #rsvpForm .choice,.invitation-view #rsvpForm select,.invitation-view .insert-welcome,.invitation-view .tap{color:var(--maroon)!important;-webkit-text-fill-color:currentColor;-webkit-text-stroke:0;text-shadow:none}
 .invitation-view #letter .stationery.invitation-page :is(.gold-foil,.date-number,.month,h1,h2,.host-name,.marriage-line),.invitation-view .insert-welcome{background:none;filter:none;text-shadow:none}
 .invitation-view #blessings.religious.invitation-page{padding-inline:clamp(16px,5vw,50px);padding-top:max(clamp(66px,10dvh,105px),env(safe-area-inset-top));padding-bottom:max(clamp(52px,9dvh,100px),env(safe-area-inset-bottom))}
@@ -1463,7 +1463,7 @@ body.invitation-view{background:#fffefa;color:var(--ink)}
 }
 .invitation-view #letter #blessings .first-verse .verse-line,
 .invitation-view #letter #functionPage .arch-composition .function-title{
- color:#9d681b!important;background:none;-webkit-text-fill-color:currentColor;
+ color:#9d681b!important;background:none;-webkit-text-fill-color:#9d681b!important;
  -webkit-text-stroke:0;text-shadow:none;
 }
 @supports ((-webkit-background-clip:text) or (background-clip:text)){
@@ -1471,7 +1471,7 @@ body.invitation-view{background:#fffefa;color:var(--ink)}
  .invitation-view #letter #functionPage .arch-composition .function-title{
   background-image:linear-gradient(145deg,#8a5914 0%,#b98224 22%,#f5d17b 43%,#d8a648 58%,#9d681b 79%,#d4a74d 100%);
   background-size:100% 100%;background-repeat:no-repeat;
-  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent!important;
   filter:drop-shadow(0 -.3px .2px #fff1b899) drop-shadow(0 .65px .3px #70450e80);
  }
 }
@@ -1498,6 +1498,6 @@ body.invitation-view{background:#fffefa;color:var(--ink)}
 @media(forced-colors:active){
  .invitation-view #letter #blessings .first-verse .verse-line,
  .invitation-view #letter #functionPage .arch-composition .function-title{
-  color:CanvasText!important;background:none;-webkit-text-fill-color:CanvasText;filter:none;
+  color:CanvasText!important;background:none;-webkit-text-fill-color:CanvasText!important;filter:none;
  }
 }
