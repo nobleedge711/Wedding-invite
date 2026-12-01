@@ -1429,3 +1429,27 @@ body.invitation-view{background:#fffefa;color:var(--ink)}
 @media(prefers-reduced-motion:reduce){
  .invitation-view #letter #closingPage .closing-logo-reflection{display:none;animation:none}
 }
+
+/* Match the polished bride and groom artwork on the rising letter only. */
+.invitation-view .letter-insert .insert-welcome{
+ color:#9d681b!important;
+ background:none;
+ -webkit-text-fill-color:currentColor;
+ -webkit-text-stroke:0;
+ text-shadow:none;
+}
+@supports ((-webkit-background-clip:text) or (background-clip:text)){
+ .invitation-view .letter-insert .insert-welcome{
+  background-image:linear-gradient(145deg,#8a5914 0%,#b98224 22%,#f5d17b 43%,#d8a648 58%,#9d681b 79%,#d4a74d 100%);
+  background-size:100% 100%;background-repeat:no-repeat;
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 -.45px 0 #fff1b8) drop-shadow(0 .65px 0 #70450e);
+ }
+}
+.invitation-view .envelope.opening .letter-insert .insert-welcome{animation:none}
+@media(forced-colors:active){
+ .invitation-view .letter-insert .insert-welcome{
+  color:CanvasText!important;background:none;-webkit-text-fill-color:CanvasText;filter:none;
+ }
+}
