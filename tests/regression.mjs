@@ -122,7 +122,7 @@ async function runRegression(app, html, css) {
  doc.hidden=false;handlers.visibilitychange();await Promise.resolve();check('Music resumes when previously enabled',plays===2&&!mock.paused);
  button.onclick();doc.hidden=true;handlers.visibilitychange();doc.hidden=false;handlers.visibilitychange();check('Manual mute persists across visibility changes',mock.paused&&plays===2&&button['aria-pressed']==='false');
  button.onclick();await Promise.resolve();check('Manual play resumes',plays===3&&!mock.paused);winHandlers.pagehide();check('Pagehide pauses music',mock.paused);
- check('Reference-frame gold preserves the actual background and original media references',html.includes('/assets/ivory-floral-maroon.jpg')&&html.includes('maroon-24')&&foil.includes('--foil-gradient:linear-gradient(180deg')&&!foil.includes('url('));
+ check('Reference-frame gold preserves the actual background and original media references',html.includes('/assets/ivory-floral-maroon.jpg')&&html.includes('maroon-25')&&foil.includes('--foil-gradient:linear-gradient(180deg')&&!foil.includes('url('));
  check('Opening uses live editable religious text',html.includes('class="religious-sheet live-religious" lang="ar" dir="rtl"')&&html.includes('بسم الله الرحمن الرحيم</p>')&&html.includes('الحمد لله والشكر لوليه</p>')&&!html.includes('/assets/religious-blessing-gold.svg'));
  check('Names use polished vector artwork without altering the layout or adding black strokes',['bride','groom'].every(n=>html.includes('/assets/'+n+'-polished.svg'))&&css.includes('#couplePage .person img{\n opacity:1;mix-blend-mode:normal;')&&!css.includes('-webkit-text-stroke:0.25px #000'));
  const reading=css.slice(css.lastIndexOf('/* Readability edition'),css.lastIndexOf('/* December ivory & maroon edition'));
@@ -136,12 +136,24 @@ async function runRegression(app, html, css) {
  check('Third host and larger closing date',html.includes('lang="ar">طاهر ملا مرتضى حامد</p>')&&(html.match(/class="arabic heading host-name"/g)||[]).length===3&&maroon.includes('font-size:clamp(31px,8.6vw,48px)'));
  check('Five complete animated arrow SVGs, spacious touch targets, no label, reduced motion',(html.match(/<svg class="next-chevron"/g)||[]).length===5&&!html.includes('>Scroll down<')&&maroon.includes('min-height:52px')&&maroon.includes('overflow:visible')&&maroon.includes('animation:maroon-arrow-float')&&maroon.includes('prefers-reduced-motion'));
  check('Petals remain animated behind content with central transparent reading zone',maroon.includes('z-index:0;opacity:.68')&&maroon.includes('transparent 12%,transparent 88%')&&maroon.includes('position:relative;z-index:2')&&app.includes('populatePetalCurtains()'));
- const latest=css.slice(css.lastIndexOf('/* December 2 — stronger reading weight'));
+ const latest=css.slice(css.lastIndexOf('/* December 2 — stronger reading weight'),css.lastIndexOf('/* December 2 floral clearance'));
  check('All guest text is bold, including explicit prior overrides and Arabic',latest.includes('font-weight:700!important;font-synthesis:weight')&&latest.includes('#blessings .live-religious p')&&latest.includes('#venue .venue-overlay :is(h2,p,small,span,a,button)'));
  check('First three opening lines are distinctly larger and bold',latest.includes('font-size:clamp(41px,11.2vw,64px)')&&latest.includes('font-size:clamp(33px,8.9vw,48px)')&&latest.includes('font-size:clamp(35px,9.4vw,52px)'));
  check('Clean arrow uses isolated class, standard downward chevron and no border', (html.match(/class="next-chevron"/g)||[]).length===5&&!html.includes('class="scroll-arrow"')&&html.includes('M6 10L14 18L22 10')&&latest.includes('animation:clear-chevron-bob')&&latest.includes('width:48px;min-width:48px;height:48px'));
  check('Venue is substantially more compact and buttons retain accessible targets',latest.includes('width:min(calc(100% - 32px),340px)')&&latest.includes('font-size:clamp(33px,9.4vw,48px)')&&latest.includes('font-size:clamp(26px,7vw,34px)')&&latest.includes('width:min(100%,250px);min-height:44px'));
  check('RSVP is smaller while interactive controls remain 44px',latest.includes('max-width:465px')&&latest.includes('font-size:clamp(27px,7.3vw,39px)')&&latest.includes('font-size:clamp(39px,10.5vw,60px)')&&latest.includes('font-size:clamp(18px,4.8vw,23px);min-height:44px'));
+ const floral=css.slice(css.lastIndexOf('/* December 2 floral clearance'));
+ check('Opening floral bands independently anchored and reserved in layout',floral.includes('padding-top:max(calc(var(--opening-flower-band) + 12px)')&&floral.includes('padding-bottom:max(calc(var(--opening-flower-band) + 4px)')&&floral.includes('::before{top:0;background-position:center top}')&&floral.includes('::after{bottom:0;background-position:center bottom}'));
+ check('Larger Bismillah and praise, reduced vertical gaps',floral.includes('font-size:clamp(44px,11.7vw,69px)')&&floral.includes('font-size:clamp(35px,9.4vw,52px)')&&floral.includes('gap:clamp(4px,.8dvh,9px)')&&floral.includes('line-height:1.48'));
+ check('Verse unchanged, bold one line with measured fitting after font load and resize',html.includes('class="verse-line">تشكر أرواحنا جداه كما ❋ يشكر روض الحدائق الديما</span>')&&floral.includes('white-space:nowrap')&&app.includes('line.getBoundingClientRect().width')&&app.includes('loadFont().then(fitOpeningVerse)')&&app.includes("show('letter',true);fitOpeningVerse()")&&app.includes('new ResizeObserver'));
+ const fitSource=app.slice(app.indexOf('function fitOpeningVerse(){'),app.indexOf('function observeOpeningVerse(){'));
+ let measured=36;const fakeStyle={removeProperty(){measured=36},set fontSize(x){measured=parseFloat(x)}};
+ const fakeVerse={clientWidth:340,style:fakeStyle,querySelector(){return {getBoundingClientRect(){return {width:measured*16}}}}};
+ const fit=new Function('document','getComputedStyle',fitSource+';return fitOpeningVerse;')({querySelector:()=>fakeVerse},()=>({fontSize:measured+'px'}));
+ fit();check('Verse fit math keeps measured text within narrow viewport',measured*16<=338&&measured>20);
+ fakeVerse.clientWidth=760;fit();check('Verse restores preferred size on wider viewport',measured===36);
+ check('Petals concentrated at edges while center stays protected',floral.includes('opacity:.94')&&floral.includes('transparent 36%,transparent 64%')&&app.includes('side?position:70+position')&&floral.includes('position:relative;z-index:2'));
+ check('Venue box removed with light text and full-width gradient',floral.includes('.venue-overlay::before{display:none;content:none;background:none}')&&floral.includes('color:#fff7e8!important')&&floral.includes('background:linear-gradient(180deg,transparent 24%')&&floral.includes('background:none;border:0;box-shadow:none'));
  return results;
 }
 const results=await runRegression(readFileSync('app.js','utf8'),readFileSync('index.html','utf8'),readFileSync('style.css','utf8'));
