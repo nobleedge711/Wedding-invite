@@ -52,3 +52,6 @@ Upload wedding-bright-floral.zip in the repository root alongside all previous Z
 
 ## November 30 wallpaper and music revision
 All five stationery pages use the exact supplied 864×1536 embossed floral JPEG with antique gold live text; original floral borders, calligraphy images and envelope artwork stay intact. The venue uses lighter gold for contrast. RSVP, calendar, admin and database are unchanged. Music starts on the envelope tap before guest lookup, loops, has a best-effort volume ramp (mobile browsers may limit volume control), play/mute button and page-visibility pause. Venue video remains muted. Upload wedding-final-media.zip unextracted to the repository root; production build refuses publication if either asset is missing. Test playback and visuals on iOS and Android before distributing.
+
+## December ivory and maroon edition
+Upload wedding-maroon-background.zip unextracted to the repository root. Exact supplied 735×1003 ivory texture; editable approved opening text in Kanz-al-Marjaan (all Arabic letters supported; ❋ uses fallback). Original gold name generator unchanged. Compact venue typography with ivory backing, three hosts, bigger closing date, arrow-only cues, petals behind reading content. No database, RSVP, admin or audio changes. Actual mobile visual and Arabic shaping QA remains necessary.
