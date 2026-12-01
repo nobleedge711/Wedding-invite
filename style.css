@@ -1515,7 +1515,7 @@ body.invitation-view{background:#fffefa;color:var(--ink)}
  text-shadow:none!important;filter:none!important;
 }
 .invitation-view #letter #blessings .live-religious .first-bismillah{width:100%;line-height:1}
-.invitation-view #letter #blessings .first-bismillah .bismillah-art{display:block;width:min(100%,500px);height:auto;margin:0 auto;max-width:100%;opacity:1;mix-blend-mode:normal}
+.invitation-view #letter #blessings .first-bismillah .bismillah-art{display:block;width:min(85%,425px);height:auto;margin:0 auto;max-width:100%;opacity:1;mix-blend-mode:normal}
 .invitation-view #letter #blessings .live-religious .first-intro{font-size:clamp(20px,5.5vw,32px);line-height:1.6;overflow-wrap:break-word}
 .invitation-view #letter #couplePage .couple-composition{gap:clamp(12px,2.4dvh,24px)}
 .invitation-view #letter #couplePage .couple-connector{margin:0}
