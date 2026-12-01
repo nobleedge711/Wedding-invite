@@ -23,6 +23,8 @@ const whiteFlowerArt=['white-floral-border.jpg'];
 const whiteFlowerArchive='wedding-white-flowers.zip';
 const finalArt=['white-floral-embossed-v2.jpg','music.mp3'];
 const finalArchive='wedding-final-media.zip';
+const maroonArt=['ivory-floral-maroon.jpg'];
+const maroonArchive='wedding-maroon-background.zip';
 const maxFile=24*1024*1024;
 function crc32(bytes){let c=0xffffffff;for(const byte of bytes){c^=byte;for(let i=0;i<8;i++)c=(c>>>1)^((c&1)?0xedb88320:0);}return (c^0xffffffff)>>>0;}
 function unpackMedia(file,allowed=media){
@@ -57,6 +59,9 @@ if(existsSync(archArchive))for(const [name,bytes] of unpackMedia(archArchive,arc
 if(existsSync(whiteGoldArchive))for(const [name,bytes] of unpackMedia(whiteGoldArchive,whiteGoldArt))imported.set(name,bytes);
 if(existsSync(whiteFlowerArchive))for(const [name,bytes] of unpackMedia(whiteFlowerArchive,whiteFlowerArt))imported.set(name,bytes);
 if(existsSync(finalArchive))for(const [name,bytes] of unpackMedia(finalArchive,finalArt))imported.set(name,bytes);
+if(existsSync(maroonArchive))for(const [name,bytes] of unpackMedia(maroonArchive,maroonArt))imported.set(name,bytes);
+const missingMaroonArt=maroonArt.filter(m=>!existsSync('assets/'+m)&&!imported.has('assets/'+m));
+if(missingMaroonArt.length)throw Error('Ivory maroon edition requires wedding-maroon-background.zip in repository root: '+missingMaroonArt.join(', '));
 const missingFinalArt=finalArt.filter(m=>!existsSync('assets/'+m)&&!imported.has('assets/'+m));
 if(missingFinalArt.length)throw Error('Final wallpaper and music require wedding-final-media.zip in repository root: '+missingFinalArt.join(', '));
 const missingWhiteFlowers=whiteFlowerArt.filter(m=>!existsSync('assets/'+m)&&!imported.has('assets/'+m));
@@ -86,7 +91,7 @@ const fontBytes=readFileSync('assets/kanz-al-marjaan.ttf');if(fontBytes.length<4
 if(!readFileSync('assets/FONT-LICENSE.txt','utf8').trim())throw Error('Release blocked: empty font license');
 rmSync('dist',{recursive:true,force:true});mkdirSync('dist/assets',{recursive:true});
 for(const p of ['index.html','style.css','app.js','config.js','_redirects','_headers','robots.txt','wedding.ics'])copyFileSync(p,'dist/'+p);
-for(const m of [...media,...artwork,...gardenArt,...classicalArt,...textureArt,...brightArt,...pillarArt,...archArt,...whiteGoldArt,...whiteFlowerArt,...finalArt,...font]){const p='assets/'+m;if(existsSync(p))copyFileSync(p,'dist/'+p);else writeFileSync('dist/'+p,imported.get(p));}
+for(const m of [...media,...artwork,...gardenArt,...classicalArt,...textureArt,...brightArt,...pillarArt,...archArt,...whiteGoldArt,...whiteFlowerArt,...finalArt,...maroonArt,...font]){const p='assets/'+m;if(existsSync(p))copyFileSync(p,'dist/'+p);else writeFileSync('dist/'+p,imported.get(p));}
 
 // Retain the exact original vector path and image alpha; only change the metal finish.
 function polishedName(source){
@@ -97,15 +102,5 @@ function polishedName(source){
  const bevel='<filter id="polishedMetal" x="-12%" y="-12%" width="124%" height="124%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="2.1" result="soft"/><feOffset in="soft" dx="4.5" dy="5.5" result="shiftDown"/><feComposite in="SourceAlpha" in2="shiftDown" operator="out" result="upperRim"/><feFlood flood-color="#fff1b8" flood-opacity=".95" result="light"/><feComposite in="light" in2="upperRim" operator="in" result="litRim"/><feOffset in="soft" dx="-4.5" dy="-5.5" result="shiftUp"/><feComposite in="SourceAlpha" in2="shiftUp" operator="out" result="lowerRim"/><feFlood flood-color="#70450e" flood-opacity=".92" result="shade"/><feComposite in="shade" in2="lowerRim" operator="in" result="darkRim"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="darkRim"/><feMergeNode in="litRim"/></feMerge></filter>';
  return text.replace(gradient,metal+bevel).replace('<path fill="url(#gold)"','<path filter="url(#polishedMetal)" fill="url(#gold)"');
 }
-function goldReligious(source){
- // The existing three artwork files are lossless WebP with an alpha channel.
- if(source.toString('ascii',0,4)!=='RIFF'||source.toString('ascii',12,16)!=='VP8L'||source[20]!==0x2f)throw Error('Unexpected religious artwork format');
- const flags=source.readUInt32LE(21);
- if(!(flags&0x10000000))throw Error('Religious artwork must retain transparency');
- const width=(flags&0x3fff)+1,height=((flags>>>14)&0x3fff)+1;
- const filter='<filter id="religiousGold" x="-3%" y="-3%" width="106%" height="106%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="1.2" result="halo"/><feFlood flood-color="#fffdf7" flood-opacity=".6" result="paper"/><feComposite in="paper" in2="halo" operator="in" result="softBacking"/><feFlood flood-color="#684711" result="gold"/><feComposite in="gold" in2="SourceAlpha" operator="in" result="lettering"/><feMerge><feMergeNode in="softBacking"/><feMergeNode in="lettering"/></feMerge></filter>';
- return '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 '+width+' '+height+'" width="'+width+'" height="'+height+'"><defs>'+filter+'</defs><image width="'+width+'" height="'+height+'" filter="url(#religiousGold)" xlink:href="data:image/webp;base64,'+source.toString('base64')+'"/></svg>';
-}
 for(const name of ['bride','groom'])writeFileSync('dist/assets/'+name+'-polished.svg',polishedName(readFileSync('dist/assets/'+name+'.svg')));
-for(const name of ['religious-blessing','religious-ayat','religious-intro'])writeFileSync('dist/assets/'+name+'-gold.svg',goldReligious(readFileSync('dist/assets/'+name+'.webp')));
 console.log('Static wedding release built. Complete content and live-browser checks before sharing guest links.');
