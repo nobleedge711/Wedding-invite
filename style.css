@@ -1501,3 +1501,6 @@ body.invitation-view{background:#fffefa;color:var(--ink)}
   color:CanvasText!important;background:none;-webkit-text-fill-color:CanvasText!important;filter:none;
  }
 }
+
+/* Traced marriage connector — standalone vector, independent of maroon typography. */
+.invitation-view #letter #couplePage .couple-connector .marriage-calligraphy{display:block;flex:0 1 auto;width:clamp(104px,36vw,175px);height:auto;max-height:clamp(44px,8dvh,74px);max-width:62%;object-fit:contain;margin:0;opacity:1;mix-blend-mode:normal;filter:none}
