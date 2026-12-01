@@ -122,7 +122,7 @@ async function runRegression(app, html, css) {
  doc.hidden=false;handlers.visibilitychange();await Promise.resolve();check('Music resumes when previously enabled',plays===2&&!mock.paused);
  button.onclick();doc.hidden=true;handlers.visibilitychange();doc.hidden=false;handlers.visibilitychange();check('Manual mute persists across visibility changes',mock.paused&&plays===2&&button['aria-pressed']==='false');
  button.onclick();await Promise.resolve();check('Manual play resumes',plays===3&&!mock.paused);winHandlers.pagehide();check('Pagehide pauses music',mock.paused);
- check('Reference-frame gold preserves the actual background and original media references',html.includes('/assets/ivory-floral-maroon.jpg')&&html.includes('maroon-31')&&foil.includes('--foil-gradient:linear-gradient(180deg')&&!foil.includes('url('));
+ check('Reference-frame gold preserves the actual background and original media references',html.includes('/assets/ivory-floral-maroon.jpg')&&html.includes('maroon-32')&&foil.includes('--foil-gradient:linear-gradient(180deg')&&!foil.includes('url('));
  check('Opening uses live editable religious text',html.includes('class="religious-sheet live-religious" lang="ar" dir="rtl"')&&html.includes('بسم الله الرحمن الرحيم</p>')&&html.includes('الحمد لله والشكر لوليه</p>')&&!html.includes('/assets/religious-blessing-gold.svg'));
  check('Names use polished vector artwork without altering the layout or adding black strokes',['bride','groom'].every(n=>html.includes('/assets/'+n+'-polished.svg'))&&css.includes('#couplePage .person img{\n opacity:1;mix-blend-mode:normal;')&&!css.includes('-webkit-text-stroke:0.25px #000'));
  const reading=css.slice(css.lastIndexOf('/* Readability edition'),css.lastIndexOf('/* December ivory & maroon edition'));
@@ -177,6 +177,7 @@ async function runRegression(app, html, css) {
  check('Bismillah is approximately ten percent smaller while the verse and other typography are retained',openingLayout.includes('font-size:clamp(36px,10vw,61px);line-height:1.35')&&openingLayout.includes('font-size:clamp(30px,8vw,48px)')&&openingLayout.includes('font-size:clamp(18px,5.6vw,36px)')&&openingLayout.includes('font-size:clamp(22px,5.9vw,34px)'));
  check('Both blanket maroon color rules explicitly exclude Arabic event title', (css.match(/:not\(#rsvpError\):not\(\.function-title\),/g)||[]).length===2);
  check('Arabic gold accents have explicit non-maroon fallback, metallic fill and accessible override',eventPolish.includes('color:#9d681b!important;background:none;-webkit-text-fill-color:#9d681b!important')&&eventPolish.includes('-webkit-text-fill-color:transparent!important')&&eventPolish.includes('-webkit-text-fill-color:CanvasText!important')&&eventPolish.includes('-webkit-text-stroke:0'));
+ check('Traced marriage vector replaces the live lettering without changing the names',html.includes('class="marriage-calligraphy" src="/assets/marriage-calligraphy.svg" alt="ني شادي مع"')&&!html.includes('class="arabic marriage-line"')&&css.includes('.couple-connector .marriage-calligraphy{display:block')&&html.includes('/assets/bride-polished.svg')&&html.includes('/assets/groom-polished.svg'));
  return results;
 }
 const results=await runRegression(readFileSync('app.js','utf8'),readFileSync('index.html','utf8'),readFileSync('style.css','utf8'));
