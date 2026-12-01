@@ -1287,3 +1287,35 @@ body.invitation-view{background:#fffefa;color:var(--ink)}
 @media(max-height:420px){
  .invitation-view #letter #venue.venue.invitation-page{height:auto;min-height:100dvh;overflow:visible}
 }
+
+/* December 2 floral clearance — fixed floral bands, single-line verse, transparent venue. */
+.invitation-view #letter #blessings.religious.invitation-page{--opening-flower-band:clamp(94px,13dvh,145px);padding-top:max(calc(var(--opening-flower-band) + 12px),env(safe-area-inset-top));padding-bottom:max(calc(var(--opening-flower-band) + 4px),env(safe-area-inset-bottom));padding-inline:clamp(10px,3.5vw,30px);row-gap:4px;grid-template-rows:minmax(min-content,1fr) auto}
+.invitation-view #letter #blessings .classical-backdrop{background:none;opacity:1;position:absolute;inset:0;z-index:-1;pointer-events:none;mix-blend-mode:multiply}
+.invitation-view #letter #blessings .classical-backdrop::before,.invitation-view #letter #blessings .classical-backdrop::after{
+ content:'';display:block;position:absolute;left:50%;transform:translateX(-50%);width:min(100%,760px);height:var(--opening-flower-band);pointer-events:none;
+ background-image:url('/assets/white-floral-border.jpg');background-repeat:no-repeat;background-size:100% calc(var(--opening-flower-band) * 6);
+}
+.invitation-view #letter #blessings .classical-backdrop::before{top:0;background-position:center top}
+.invitation-view #letter #blessings .classical-backdrop::after{bottom:0;background-position:center bottom}
+.invitation-view #letter #blessings .religious-content{max-width:760px;width:100%;min-width:0;align-self:center;position:relative;z-index:2}
+.invitation-view #letter #blessings .religious-sheet.live-religious{gap:clamp(4px,.8dvh,9px);max-width:760px;width:100%}
+.invitation-view #letter #blessings .live-religious .first-bismillah{font-size:clamp(44px,11.7vw,69px);line-height:1.33}
+.invitation-view #letter #blessings .live-religious .first-praise{font-size:clamp(35px,9.4vw,52px);line-height:1.35}
+.invitation-view #letter #blessings .live-religious .first-verse{font-size:clamp(18px,5.5vw,37px);line-height:1.45;white-space:nowrap;overflow-wrap:normal;font-weight:700!important;width:100%;min-width:0;letter-spacing:0}
+.invitation-view #letter #blessings .first-verse .verse-line{display:inline-block;white-space:nowrap;max-width:none;line-height:inherit;font-weight:700!important}
+.invitation-view #letter #blessings .live-religious .first-intro{line-height:1.48;font-weight:700!important}
+.invitation-view #letter #blessings #continueInvitation{margin:0 auto;align-self:end}
+/* Petals remain behind readable text; visible side regions are expanded. */
+.invitation-view #letter .petal-curtain{z-index:0;opacity:.94;-webkit-mask-image:linear-gradient(90deg,#000 0%,#000 17%,#0007 25%,transparent 36%,transparent 64%,#0007 75%,#000 83%,#000 100%);mask-image:linear-gradient(90deg,#000 0%,#000 17%,#0007 25%,transparent 36%,transparent 64%,#0007 75%,#000 83%,#000 100%)}
+.invitation-view #letter #blessings .religious-content,.invitation-view #letter #couplePage .couple-composition,.invitation-view #letter #functionPage .function-composition{position:relative;z-index:2}
+.invitation-view #letter #blessings .live-religious p,.invitation-view #letter #couplePage :is(.person-label,.family-line,.full-name,.marriage-line),.invitation-view #letter #functionPage :is(p,h2,.date-number){text-shadow:0 0 3px #fffdf8,0 0 6px #fffdf8}
+.invitation-view #letter #venue.venue.invitation-page::after{background:linear-gradient(180deg,transparent 24%,#19140f12 40%,#19140f85 63%,#19140fe8 100%)}
+.invitation-view #letter #venue .venue-overlay{background:none;border:0;box-shadow:none;color:#fff7e8;padding-top:8px}
+.invitation-view #letter #venue .venue-overlay::before{display:none;content:none;background:none}
+.invitation-view #letter #venue .venue-overlay :is(h2,p,small,.eyebrow,.venue-time-digits,a,button,.next-chevron){color:#fff7e8!important;-webkit-text-fill-color:currentColor;text-shadow:0 1px 3px #130c08,0 2px 7px #130c08b0}
+.invitation-view #letter #venue .venue-overlay a.inverse{background:#1b151c42;border-color:#fff4dfb0;box-shadow:none;backdrop-filter:none}
+.invitation-view #letter #venue .venue-overlay .venue-rule{background:#fff2d8b0}
+.invitation-view #letter #venue .venue-overlay button.scroll-cue{background:transparent}
+.invitation-view #letter #venue .venue-overlay .next-chevron{filter:drop-shadow(0 1px 2px #160d08)}
+@media(max-height:690px){.invitation-view #letter #blessings.religious.invitation-page{--opening-flower-band:clamp(76px,12dvh,98px)}}
+@media(forced-colors:active){.invitation-view #letter #venue .venue-overlay :is(h2,p,small,.eyebrow,.venue-time-digits,a,button,.next-chevron){color:CanvasText!important;background:Canvas;text-shadow:none}}
