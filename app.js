@@ -40,6 +40,32 @@ function renderRsvp(){
  catch(e){$('rsvpError').textContent=e.message;try{guest=await rpc('wedding_guest',{p_token:token,p_open:false});renderRsvp();}catch{}}
  finally{busy=false;if($('submitRsvp'))$('submitRsvp').disabled=false;}};
 }
+// Fit the shaped Arabic verse to the available width after opening, font load and resize.
+function fitOpeningVerse(){
+ const verse=document.querySelector('#blessings .first-verse'),line=verse?.querySelector('.verse-line');
+ if(!verse||!line||verse.clientWidth<10)return;
+ verse.style.removeProperty('font-size');
+ const available=verse.clientWidth-2;
+ let size=parseFloat(getComputedStyle(verse).fontSize);
+ if(!Number.isFinite(size)||size<=0)return;
+ for(let i=0;i<4;i++){
+  const width=line.getBoundingClientRect().width;
+  if(!width||width<=available)break;
+  size=Math.floor(size*available/width*10)/10;
+  verse.style.fontSize=size+'px';
+ }
+}
+function observeOpeningVerse(){
+ const verse=document.querySelector('#blessings .first-verse');
+ if(!verse)return;
+ fitOpeningVerse();
+ if('ResizeObserver' in window){
+  let lastWidth=0;
+  const observer=new ResizeObserver(()=>{if(verse.clientWidth!==lastWidth){lastWidth=verse.clientWidth;fitOpeningVerse();}});
+  observer.observe(verse);
+ }else window.addEventListener('resize',fitOpeningVerse,{passive:true});
+ document.fonts?.ready.then(fitOpeningVerse);
+}
 function populatePetalCurtains(){
  if(reduced)return;
  for(const curtain of document.querySelectorAll('.petal-curtain')){
@@ -47,7 +73,8 @@ function populatePetalCurtains(){
   const total=60;
   for(let i=0;i<total;i++){
    const p=document.createElement('i');p.className='falling-petal';
-   p.style.setProperty('--start',((i*100/total)+Math.random()*1.65)+'%');
+   const side=i%2===0,position=(Math.floor(i/2)/(total/2-1))*29;
+   p.style.setProperty('--start',(side?position:70+position)+'%');
    p.style.setProperty('--width',(13+Math.random()*19)+'px');
    p.style.setProperty('--drift',(-80+Math.random()*160)+'px');
    p.style.setProperty('--turn',(-280+Math.random()*560)+'deg');
@@ -100,9 +127,9 @@ function updateGreeting(){
 }
 async function invitation(){
  guest=await loadInvitationGuest(false);
- document.body.classList.add('invitation-view');root.replaceChildren($('invitation').content.cloneNode(true));updateGreeting();renderRsvp();calendar();loadFont();populatePetalCurtains();const go=id=>$(id).scrollIntoView({behavior:reduced?'instant':'smooth',block:'start'});$('continueInvitation').onclick=()=>go('couplePage');document.querySelectorAll('.next-page').forEach(button=>button.onclick=()=>go(button.dataset.next));
+ document.body.classList.add('invitation-view');root.replaceChildren($('invitation').content.cloneNode(true));updateGreeting();renderRsvp();calendar();loadFont().then(fitOpeningVerse);observeOpeningVerse();populatePetalCurtains();const go=id=>$(id).scrollIntoView({behavior:reduced?'instant':'smooth',block:'start'});$('continueInvitation').onclick=()=>go('couplePage');document.querySelectorAll('.next-page').forEach(button=>button.onclick=()=>go(button.dataset.next));
  $('open').onclick=async()=>{if(busy)return;busy=true;$('open').disabled=true;startInvitationMusic();guest=await loadInvitationGuest(true);
- updateGreeting();show('letter',true);renderRsvp();document.body.classList.add('invitation-opening');$('envelope').classList.add('opening');
+ updateGreeting();show('letter',true);fitOpeningVerse();renderRsvp();document.body.classList.add('invitation-opening');$('envelope').classList.add('opening');
  observe();setTimeout(()=>{$('envelope').remove();$('blessings').focus({preventScroll:true});},reduced?0:2650);busy=false;};
 }
 function stats(data){const a=data.filter(x=>!x.revoked),accepted=a.filter(x=>x.status==='accepted'),declined=a.filter(x=>x.status==='declined'),pending=a.filter(x=>x.status==='pending'),sum=(r,k)=>r.reduce((v,x)=>v+Number(x[k]||0),0);
