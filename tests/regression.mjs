@@ -122,7 +122,7 @@ async function runRegression(app, html, css) {
  doc.hidden=false;handlers.visibilitychange();await Promise.resolve();check('Music resumes when previously enabled',plays===2&&!mock.paused);
  button.onclick();doc.hidden=true;handlers.visibilitychange();doc.hidden=false;handlers.visibilitychange();check('Manual mute persists across visibility changes',mock.paused&&plays===2&&button['aria-pressed']==='false');
  button.onclick();await Promise.resolve();check('Manual play resumes',plays===3&&!mock.paused);winHandlers.pagehide();check('Pagehide pauses music',mock.paused);
- check('Reference-frame gold preserves the actual background and original media references',html.includes('/assets/ivory-floral-maroon.jpg')&&html.includes('maroon-25')&&foil.includes('--foil-gradient:linear-gradient(180deg')&&!foil.includes('url('));
+ check('Reference-frame gold preserves the actual background and original media references',html.includes('/assets/ivory-floral-maroon.jpg')&&html.includes('maroon-26')&&foil.includes('--foil-gradient:linear-gradient(180deg')&&!foil.includes('url('));
  check('Opening uses live editable religious text',html.includes('class="religious-sheet live-religious" lang="ar" dir="rtl"')&&html.includes('بسم الله الرحمن الرحيم</p>')&&html.includes('الحمد لله والشكر لوليه</p>')&&!html.includes('/assets/religious-blessing-gold.svg'));
  check('Names use polished vector artwork without altering the layout or adding black strokes',['bride','groom'].every(n=>html.includes('/assets/'+n+'-polished.svg'))&&css.includes('#couplePage .person img{\n opacity:1;mix-blend-mode:normal;')&&!css.includes('-webkit-text-stroke:0.25px #000'));
  const reading=css.slice(css.lastIndexOf('/* Readability edition'),css.lastIndexOf('/* December ivory & maroon edition'));
@@ -154,6 +154,12 @@ async function runRegression(app, html, css) {
  fakeVerse.clientWidth=760;fit();check('Verse restores preferred size on wider viewport',measured===36);
  check('Petals concentrated at edges while center stays protected',floral.includes('opacity:.94')&&floral.includes('transparent 36%,transparent 64%')&&app.includes('side?position:70+position')&&floral.includes('position:relative;z-index:2'));
  check('Venue box removed with light text and full-width gradient',floral.includes('.venue-overlay::before{display:none;content:none;background:none}')&&floral.includes('color:#fff7e8!important')&&floral.includes('background:linear-gradient(180deg,transparent 24%')&&floral.includes('background:none;border:0;box-shadow:none'));
+ const opening=html.slice(html.indexOf('id="blessings"'),html.indexOf('id="couplePage"'));
+ const openingLayout=css.slice(css.lastIndexOf('/* Opening page: actual floral bands'));
+ check('One top and one bottom floral band, no legacy duplicated backdrop on opening page', (opening.match(/class="opening-floral-band /g)||[]).length===2&&!opening.includes('class="classical-backdrop"')&&!opening.includes('class="opening-glow"')&&openingLayout.includes("url('/assets/white-floral-border.jpg')")&&openingLayout.includes('background-size:100% 100dvh'));
+ check('Opening sequence top flowers, Bismillah, praise, verse, paragraph, arrow, bottom flowers', ['opening-floral-top','first-bismillah','first-praise','first-verse','first-intro','continueInvitation','opening-floral-bottom'].every((id,i,a)=>i===0||opening.indexOf(id)>opening.indexOf(a[i-1])));
+ check('Opening content reserves real space, distinct gaps, large Bismillah and no overlap on smaller screens',openingLayout.includes('flex:0 0 var(--opening-band)')&&openingLayout.includes('gap:clamp(13px,2.1dvh,22px)')&&openingLayout.includes('font-size:clamp(40px,11vw,68px)')&&openingLayout.includes('height:auto;min-height:100dvh;max-height:none;overflow:visible')&&openingLayout.includes('white-space:nowrap')&&openingLayout.includes('margin-top:auto'));
+ check('Petals restricted to opening page edges; no black outline introduced',openingLayout.includes('transparent 10%,transparent 90%')&&!openingLayout.includes('text-stroke')&&!openingLayout.includes('#couplePage')&&!openingLayout.includes('#venue'));
  return results;
 }
 const results=await runRegression(readFileSync('app.js','utf8'),readFileSync('index.html','utf8'),readFileSync('style.css','utf8'));
