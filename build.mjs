@@ -114,5 +114,5 @@ const pinyonFont=Buffer.from(readFileSync('assets/pinyon-script.ttf.b64','utf8')
 if(pinyonFont.length!==151412||pinyonFont.readUInt32BE(0)!==0x00010000)throw Error('Invalid bundled Pinyon Script font');
 writeFileSync('dist/assets/pinyon-script.ttf',pinyonFont);
 copyFileSync('assets/PINYON-LICENSE.txt','dist/assets/PINYON-LICENSE.txt');
-writeWeddingSharePreview('dist/assets/wedding-share-v1.png');
+writeWeddingSharePreview('dist/assets/wedding-share-v2.png');
 console.log('Static wedding release built. Complete content and live-browser checks before sharing guest links.');
