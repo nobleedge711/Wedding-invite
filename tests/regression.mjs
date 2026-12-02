@@ -6,7 +6,7 @@ async function runRegression(app, html, css) {
  const section=(start,end)=>{const a=app.indexOf(start),b=app.indexOf(end,a+start.length);if(a<0||b<0)throw Error('Missing source section '+start);return app.slice(a,b);};
  const statsFn=new Function(section('function stats(data)','const fmtDate')+';return stats;')();
  const st=Object.fromEntries(statsFn([{allocated:4,attending:2,status:'accepted'},{allocated:3,attending:0,status:'declined'},{allocated:5,attending:0,status:'pending'},{allocated:9,attending:9,status:'accepted',revoked:true}]));
- check('Partial attendance and family/guest statistics',st['Invited families']===3&&st['Allocated guests']===12&&st['Confirmed guests']===2&&st['Guests not attending']===5&&st['Pending allocated']===5&&st['Response percentage']==='67%');
+ check('Five tiles: partial attendance, allocated, confirmed, not attending, pending and rounded thaal',Object.keys(st).length===5&&st['Allocated guests']===12&&st['Confirmed guests']===2&&st['Guests not attending']===5&&st['Pending allocated']===5&&st['Confirmed thaal']===1);
  const xlsx=new Function(section('function xlsxWorkbook','function excelExport')+';return xlsxWorkbook;')();
  const zip=xlsx([['Guest','Allocated','Attending','RSVP','Opened','Responded'],['=SUM(A1:A2)',4,2,'accepted','—','—'],['خديجة & Family',3,0,'pending','—','—']]);
  const view=new DataView(zip.buffer,zip.byteOffset,zip.byteLength),files={};let p=0;
@@ -122,7 +122,7 @@ async function runRegression(app, html, css) {
  doc.hidden=false;handlers.visibilitychange();await Promise.resolve();check('Music resumes when previously enabled',plays===2&&!mock.paused);
  button.onclick();doc.hidden=true;handlers.visibilitychange();doc.hidden=false;handlers.visibilitychange();check('Manual mute persists across visibility changes',mock.paused&&plays===2&&button['aria-pressed']==='false');
  button.onclick();await Promise.resolve();check('Manual play resumes',plays===3&&!mock.paused);winHandlers.pagehide();check('Pagehide pauses music',mock.paused);
- check('Reference-frame gold preserves the actual background and original media references',html.includes('/assets/ivory-floral-maroon.jpg')&&html.includes('maroon-42')&&foil.includes('--foil-gradient:linear-gradient(180deg')&&!foil.includes('url('));
+ check('Reference-frame gold preserves the actual background and original media references',html.includes('/assets/ivory-floral-maroon.jpg')&&html.includes('maroon-43')&&foil.includes('--foil-gradient:linear-gradient(180deg')&&!foil.includes('url('));
  check('Opening has accessible Bismillah artwork and live editable religious text',html.includes('class="religious-sheet live-religious" lang="ar" dir="rtl"')&&html.includes('alt="بسم الله الرحمن الرحيم"')&&html.includes('/assets/bismillah-reference-maroon.svg')&&html.includes('الحمد لله والشكر لوليه</p>')&&!html.includes('/assets/religious-blessing-gold.svg'));
  check('Names retain original vector path references without black strokes',['bride','groom'].every(n=>html.includes('/assets/'+n+'-polished.svg'))&&css.includes('#couplePage .person img{\n opacity:1;mix-blend-mode:normal;')&&!css.includes('-webkit-text-stroke:0.25px #000'));
  const reading=css.slice(css.lastIndexOf('/* Readability edition'),css.lastIndexOf('/* December ivory & maroon edition'));
@@ -216,12 +216,12 @@ async function runRegression(app, html, css) {
  check('PCs, laptops and typical mobile desktop modes are blocked',desktopDevices.every(d=>!allowed(d)));
  const mainSource=app.slice(app.indexOf('async function main(){'),app.lastIndexOf('main().catch'));
  let actions=[];
- const runMain=(path,device)=>new Function('path','navigator','token','login','rpc','renderDashboard','refresh','setInterval','errorScreen','isMobileInvitationDevice','showMobileOnly','invitation',mainSource+';return main();')(path,device,'a'.repeat(64),()=>actions.push('admin'),async()=>actions.push('rpc'),()=>actions.push('family'),async()=>actions.push('refresh'),()=>{},()=>{},allowed,()=>actions.push('blocked'),()=>actions.push('invite'));
+ const runMain=(path,device)=>new Function('path','navigator','token','login','rpc','renderDashboard','refresh','setInterval','errorScreen','isMobileInvitationDevice','showMobileOnly','invitation',mainSource+';return main();')(path,device,'a'.repeat(64),()=>actions.push('admin'),async()=>actions.push('rpc'),()=>actions.push('family'),async()=>actions.push('refresh'),()=>{},()=>actions.push('family-disabled'),allowed,()=>actions.push('blocked'),()=>actions.push('invite'));
  await runMain('/invite',desktopDevices[0]);await runMain('/preview',desktopDevices[1]);await runMain('/',desktopDevices[2]);
  check('Guest routes block desktop before any guest invitation or RPC initialization',actions.join(',')==='blocked,blocked,blocked');
  actions=[];await runMain('/invite',phone);await runMain('/admin',desktopDevices[0]);await runMain('/family',desktopDevices[1]);
- check('Mobile invitations and authenticated private dashboard routes retain their original entry paths',actions.join(',')==='invite,admin,rpc,family,refresh');
- check('Blocked message is plain text with a white background and new JS cache version',app.includes("root.textContent='Please open this website on a mobile device.'")&&css.includes('body.mobile-only-blocked{margin:0;background:#fff')&&html.includes('/app.js?v=maroon-42'));
+ check('Mobile invitations and admin route are preserved; family access is disabled',actions.join(',')==='invite,admin,family-disabled');
+ check('Blocked message is plain text with a white background and new JS cache version',app.includes("root.textContent='Please open this website on a mobile device.'")&&css.includes('body.mobile-only-blocked{margin:0;background:#fff')&&html.includes('/app.js?v=maroon-43'));
  }
  {
  const resolverSource=app.slice(app.indexOf('function resolveWeddingRoute('),app.indexOf('const C='));
@@ -230,6 +230,20 @@ async function runRegression(app, html, css) {
  check('Dashboard routing supports dedicated pages, canonical URLs and trailing slashes',['/admin','/admin/','/admin.html'].every(p=>resolve(loc(p))==='/admin')&&['/family','/family/','/family.html'].every(p=>resolve(loc(p))==='/family'));
  check('Dedicated dashboard entry wins over an unexpected rewritten URL',resolve(loc('/'),'admin')==='/admin'&&resolve(loc('/'),'family')==='/family');
  check('Root query fallback supports both dashboard roles without altering guest invitation routes',resolve(loc('/','?dashboard=admin'))==='/admin'&&resolve(loc('/index.html','?dashboard=family'))==='/family'&&resolve(loc('/invite','?dashboard=admin'))==='/invite'&&resolve(loc('/'))==='/');
+ }
+ {
+ const partial=Object.fromEntries(statsFn([{allocated:10,attending:5,status:'accepted'}]));
+ const full=Object.fromEntries(statsFn([{allocated:16,attending:16,status:'accepted'}]));
+ const empty=Object.fromEntries(statsFn([]));
+ check('Ten allocated, five confirmed, five not attending, zero pending, one thaal',partial['Allocated guests']===10&&partial['Confirmed guests']===5&&partial['Guests not attending']===5&&partial['Pending allocated']===0&&partial['Confirmed thaal']===1&&full['Confirmed thaal']===2&&empty['Confirmed thaal']===0);
+ const code='Ab1_Xy7-zR2mN9Qa',long='a'.repeat(64),origin='https://example.test';
+ const linkFn=new Function(section('function guestLink(','async function copyLink')+';return guestLink;')();
+ check('Short URL uses local random code and legacy link remains available',linkFn({short_code:code,token:long},origin)===origin+'/#s='+code&&linkFn({token:long},origin)===origin+'/invite#token='+long);
+ const calls=[];const shortGuest=await resolve('',async(name,body)=>{calls.push([name,body]);return name==='wedding_resolve_short'?long:{...initial,opened:body.p_open};})(true,code);
+ check('Short guest link resolves then calls unchanged guest lookup with original token',shortGuest.allocated===4&&shortGuest.opened&&calls.length===2&&calls[0][0]==='wedding_resolve_short'&&calls[0][1].p_code===code&&calls[1][1].p_token===long);
+ const invalid=await resolve('',async()=>{throw Error('Invalid invitation');})(false,code);
+ check('Revoked or deleted short link cannot enable RSVP',invalid.public_view&&invalid.allocated===0&&invalid.reason==='invalid');
+ check('Admin has card view and desktop table, responsive layout and exact-name delete validation',app.includes('id="guestCards"')&&app.includes('id="tableBody"')&&app.includes('input.value!==r.guest_name')&&app.includes("admin('delete',{id:r.id,confirm_name:input.value})")&&css.includes('.admin .table-scroll{display:none}')&&css.includes('.admin .guest-cards{display:grid;')&&!app.includes('family_create')&&!app.includes('id="createFamily"'));
  }
  return results;
 }

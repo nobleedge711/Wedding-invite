@@ -10,9 +10,10 @@ function resolveWeddingRoute(loc,entry=''){
  }
  return normalized==='/index'?'/':normalized;
 }
-const C=window.WEDDING_CONFIG||{}, root=document.getElementById('root'), fragment=new URLSearchParams(location.hash.slice(1)), path=resolveWeddingRoute(location,document.body.dataset.dashboard||''), token=fragment.get('token')||'';
+const C=window.WEDDING_CONFIG||{}, root=document.getElementById('root'), fragment=new URLSearchParams(location.hash.slice(1)), path=resolveWeddingRoute(location,document.body.dataset.dashboard||'');
+let token=fragment.get('token')||'';
 const $=id=>document.getElementById(id), esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let accessToken='', guest=null, rows=[], familyLinks=[], busy=false, timer=null, music=null;
+let accessToken='', guest=null, rows=[], busy=false, timer=null, music=null;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function errorScreen(message){root.innerHTML='<div class="error-screen"><h2>Wedding Invitation</h2><p>'+esc(message)+'</p><button id="reload" class="cta">Try again</button></div>';$('reload').onclick=()=>location.reload();}
 async function request(route,body,auth=false){
@@ -127,7 +128,13 @@ function observe(){
  document.addEventListener('visibilitychange',()=>{syncVideo();document.body.classList.toggle('pause-petals',document.hidden);});
 }
 function publicGuest(reason='none'){return {guest_name:'',allocated:0,status:'pending',attending:0,closed:false,public_view:true,reason};}
-async function loadInvitationGuest(open){
+async function loadInvitationGuest(open,code=typeof fragment==='undefined'?'':fragment.get('s')||''){
+ if(!token&&code){
+  if(!/^[A-Za-z0-9_-]{16}$/.test(code))return publicGuest('invalid');
+  try{const resolved=await rpc('wedding_resolve_short',{p_code:code});
+   if(typeof resolved!=='string'||!/^[a-f0-9]{64}$/.test(resolved))return publicGuest('invalid');token=resolved;
+  }catch(e){return publicGuest(/invalid invitation/i.test(e.message)?'invalid':'unavailable');}
+ }
  if(!token)return publicGuest();
  if(!/^[a-f0-9]{64}$/.test(token))return publicGuest('invalid');
  try{const result=await rpc('wedding_guest',{p_token:token,p_open:open});if(!result||!Number.isInteger(result.allocated)||result.allocated<1||typeof result.guest_name!=='string')return publicGuest('invalid');return result;}
@@ -143,10 +150,10 @@ async function invitation(){
  updateGreeting();show('letter',true);fitOpeningVerse();renderRsvp();document.body.classList.add('invitation-opening');$('envelope').classList.add('opening');
  observe();setTimeout(()=>{$('envelope').remove();$('blessings').focus({preventScroll:true});},reduced?0:2650);busy=false;};
 }
-function stats(data){const a=data.filter(x=>!x.revoked),accepted=a.filter(x=>x.status==='accepted'),declined=a.filter(x=>x.status==='declined'),pending=a.filter(x=>x.status==='pending'),sum=(r,k)=>r.reduce((v,x)=>v+Number(x[k]||0),0);
- return [['Invited families',a.length],['Allocated guests',sum(a,'allocated')],['Confirmed families',accepted.length],['Confirmed guests',sum(accepted,'attending')],['Declined families',declined.length],['Guests not attending',sum(accepted,'allocated')-sum(accepted,'attending')+sum(declined,'allocated')],['Pending families',pending.length],['Pending allocated',sum(pending,'allocated')],['Response percentage',a.length?Math.round(100*(a.length-pending.length)/a.length)+'%':'0%']];}
+function stats(data){const a=data.filter(x=>!x.revoked),accepted=a.filter(x=>x.status==='accepted'),declined=a.filter(x=>x.status==='declined'),pending=a.filter(x=>x.status==='pending'),sum=(r,k)=>r.reduce((v,x)=>v+Number(x[k]||0),0),confirmed=sum(accepted,'attending');
+ return [['Allocated guests',sum(a,'allocated')],['Confirmed guests',confirmed],['Guests not attending',sum(accepted,'allocated')-confirmed+sum(declined,'allocated')],['Pending allocated',sum(pending,'allocated')],['Confirmed thaal',Math.ceil(confirmed/8)]];}
 const fmtDate=v=>v?new Intl.DateTimeFormat('en-IN',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Kolkata'}).format(new Date(v)):'—';
-const link=(kind,t)=>location.origin+'/'+kind+'#token='+t;
+function guestLink(r,origin=location.origin){return /^[A-Za-z0-9_-]{16}$/.test(r.short_code||'')?origin+'/#s='+r.short_code:origin+'/invite#token='+r.token;}
 async function copyLink(s){try{await navigator.clipboard.writeText(s);message('Link copied.');}catch{prompt('Copy this private link',s);}}
 function message(s,error=false){const el=$('dashboardMessage');if(el){el.textContent=s;el.classList.toggle('error',error);}}
 function filtered(){const search=($('search')?.value||'').trim().toLowerCase(),status=$('filter')?.value||'';return rows.filter(r=>r.guest_name.toLowerCase().includes(search)&&(!status||(status==='revoked'?r.revoked:!r.revoked&&r.status===status)));}
@@ -171,28 +178,56 @@ function xlsxWorkbook(records){
  const bytes=new Uint8Array(offset+centralSize+22);let pos=0;for(const p of [...parts,...central,end.bytes]){bytes.set(p,pos);pos+=p.length;}return bytes;
 }
 function excelExport(){const records=filtered(),head=['Guest or family','Allocated','Attending','RSVP status','Opened (IST)','Response (IST)'];const data=[head,...records.map(r=>[r.guest_name,Number(r.allocated),Number(r.attending),r.revoked?'revoked':r.status,fmtDate(r.opened_at),fmtDate(r.responded_at)])];download('wedding-rsvp.xlsx',xlsxWorkbook(data),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');}
-function renderDashboard(isAdmin){root.className='admin';root.innerHTML='<h1>'+ (isAdmin?'Wedding invitation manager':'Private family RSVP dashboard')+'</h1><p class="small">Khadijah &amp; Qutubuddin · 14 January 2027 · All times IST</p><div id="dashboardMessage" class="message" role="status"></div><div id="stats" class="stats"></div>'+
- (isAdmin?'<section class="panel"><h2>Create personalized invitation</h2><form id="createForm"><label>Guest or family name<input name="name" maxlength="160" required></label><label>Maximum guests<input name="allocated" type="number" min="1" max="100" step="1" required></label><button class="primary">Create invitation</button></form></section><section class="panel"><h2>Private family links</h2><button id="createFamily">Generate family link</button><div id="familyLinks"></div></section>':'')+
- '<section class="panel"><h2>Guest list</h2><div class="toolbar"><input id="search" placeholder="Search guest name" aria-label="Search guests"><select id="filter" aria-label="Filter RSVP"><option value="">All statuses</option><option value="accepted">Accepted</option><option value="declined">Declined</option><option value="pending">Pending</option>'+(isAdmin?'<option value="revoked">Revoked</option>':'')+'</select><button id="export">Export Excel (.xlsx)</button><button id="refresh">Refresh</button>'+(isAdmin?'<button id="logout">Sign out</button>':'')+'</div><div class="table-scroll"><table><thead><tr><th>Guest</th><th>Allocated</th><th>Attending</th><th>Status</th><th>Opened</th><th>Responded</th>'+(isAdmin?'<th>Actions</th>':'')+'</tr></thead><tbody id="tableBody"></tbody></table></div></section>';
- $('search').oninput=$('filter').onchange=()=>renderRows(isAdmin);$('export').onclick=excelExport;$('refresh').onclick=()=>refresh(isAdmin);
- if(isAdmin){$('logout').onclick=async()=>{try{await request('/auth/v1/logout',{},true);}catch{}accessToken='';clearInterval(timer);login();};
- $('createForm').onsubmit=async e=>{e.preventDefault();const form=e.currentTarget;if(busy)return;const name=form.elements.name.value.trim(),allocated=Number(form.elements.allocated.value);if(!name||!Number.isInteger(allocated)||allocated<1||allocated>100)return message('Enter a valid guest name and allocation.',true);const duplicate=rows.find(r=>!r.revoked&&r.guest_name.trim().toLowerCase()===name.toLowerCase());if(duplicate&&!confirm('A guest with this name already exists. Create a separate invitation?'))return;busy=true;const btn=form.querySelector('button');btn.disabled=true;try{await admin('create',{guest_name:name,allocated});form.reset();await refresh(true);message('Invitation created.');}catch(e){message(e.message,true);}finally{busy=false;btn.disabled=false;}};
- $('createFamily').onclick=()=>mutate('family_create',{},'Family link created.');}
+
+function renderDashboard(){
+ root.className='admin';root.innerHTML='<h1>Wedding invitation manager</h1><p class="small">Khadijah &amp; Qutubuddin · 14 January 2027 · All times IST</p><div id="dashboardMessage" class="message" role="status"></div><div id="stats" class="stats"></div>'+
+ '<section class="panel"><h2>Create personalized invitation</h2><form id="createForm"><label>Guest or family name<input name="name" maxlength="160" required></label><label>Maximum guests<input name="allocated" type="number" min="1" max="100" step="1" required></label><button class="primary">Create invitation</button></form></section>'+
+ '<section class="panel guest-panel"><h2>Guest list</h2><div class="toolbar"><input id="search" placeholder="Search guest name" aria-label="Search guests"><select id="filter" aria-label="Filter RSVP"><option value="">All statuses</option><option value="accepted">Accepted</option><option value="declined">Declined</option><option value="pending">Pending</option><option value="revoked">Revoked</option></select><button id="export">Export Excel (.xlsx)</button><button id="refresh">Refresh</button><button id="logout">Sign out</button></div><div class="table-scroll"><table><thead><tr><th>Guest</th><th>Allocated</th><th>Attending</th><th>Status</th><th>Opened</th><th>Responded</th><th>Actions</th></tr></thead><tbody id="tableBody"></tbody></table></div><div id="guestCards" class="guest-cards"></div></section>'+
+ '<dialog id="deleteInvitationDialog" class="admin-delete-dialog" aria-labelledby="deleteTitle"><form id="deleteInvitationForm"><h2 id="deleteTitle">Permanently delete invitation?</h2><p><strong id="deleteGuestName"></strong></p><p>This permanently deletes this guest, their RSVP and their allocation. Both invitation links will stop working. This cannot be undone.</p><label>Type the exact guest name to confirm<input id="deleteNameInput" autocomplete="off" spellcheck="false" required></label><p id="deleteError" role="alert"></p><div class="delete-actions"><button id="cancelDelete" type="button">Cancel</button><button id="confirmDelete" type="submit" class="danger-button" disabled>Permanently delete</button></div></form></dialog>';
+ $('search').oninput=$('filter').onchange=renderRows;$('export').onclick=excelExport;$('refresh').onclick=()=>refresh();
+ $('logout').onclick=async()=>{try{await request('/auth/v1/logout',{},true);}catch{}accessToken='';clearInterval(timer);rows=[];login();};
+ $('createForm').onsubmit=async e=>{e.preventDefault();const form=e.currentTarget;if(busy)return;const name=form.elements.name.value.trim(),allocated=Number(form.elements.allocated.value);if(!name||!Number.isInteger(allocated)||allocated<1||allocated>100)return message('Enter a valid guest name and allocation.',true);const duplicate=rows.find(r=>!r.revoked&&r.guest_name.trim().toLowerCase()===name.toLowerCase());if(duplicate&&!confirm('A guest with this name already exists. Create a separate invitation?'))return;busy=true;const btn=form.querySelector('button');btn.disabled=true;try{await admin('create',{guest_name:name,allocated});form.reset();if(await refresh())message('Invitation created.');}catch(e){message(e.message,true);}finally{busy=false;btn.disabled=false;}};
+ $('tableBody').onclick=$('guestCards').onclick=handleGuestAction;
 }
-function renderRows(isAdmin){
- $('stats').innerHTML=stats(rows).map(([k,v])=>'<div class="stat"><strong>'+esc(v)+'</strong>'+esc(k)+'</div>').join('');
- $('tableBody').innerHTML=filtered().map(r=>'<tr><td>'+esc(r.guest_name)+'</td><td>'+esc(r.allocated)+'</td><td>'+esc(r.attending)+'</td><td>'+esc(r.revoked?'revoked':r.status)+'</td><td>'+esc(fmtDate(r.opened_at))+'</td><td>'+esc(fmtDate(r.responded_at))+'</td>'+(isAdmin?'<td><div class="row-actions" data-id="'+esc(r.id)+'">'+(!r.revoked?'<button data-action="copy">Copy link</button><button data-action="share">WhatsApp</button><button data-action="edit">Edit</button><button data-action="response">Correct RSVP</button><button data-action="revoke">Revoke</button>':'Revoked')+'</div></td>':'')+'</tr>').join('');
- if(isAdmin){$('tableBody').onclick=async e=>{const btn=e.target.closest('button[data-action]');if(!btn)return;const r=rows.find(x=>x.id===btn.parentElement.dataset.id);if(!r||r.revoked)return;const action=btn.dataset.action;if(action==='copy')return copyLink(link('invite',r.token));if(action==='share'){const url='https://wa.me/?text='+encodeURIComponent('You are warmly invited to Khadijah & Qutubuddin’s wedding celebration. '+link('invite',r.token));window.open(url,'_blank','noopener,noreferrer');return;}
- if(action==='edit'){const name=prompt('Guest or family name',r.guest_name);if(name===null)return;const a=prompt('Maximum allocated guests',r.allocated);if(a===null)return;const n=Number(a);if(!Number.isInteger(n)||n<Math.max(1,r.attending)||n>100)return message('Allocation must be at least the confirmed attendance and between 1 and 100.',true);return mutate('edit',{id:r.id,guest_name:name,allocated:n},'Invitation updated.');}
- if(action==='response'){const status=prompt('Enter accepted, declined or pending',r.status);if(status===null)return;if(!['accepted','declined','pending'].includes(status))return message('Invalid RSVP status.',true);let n=0;if(status==='accepted'){const a=prompt('Confirmed attendees (1–'+r.allocated+')',r.attending||1);if(a===null)return;n=Number(a);if(!Number.isInteger(n)||n<1||n>r.allocated)return message('Invalid attendee count.',true);}return mutate('response',{id:r.id,status,attending:n},'RSVP corrected.');}
- if(action==='revoke'&&confirm('Revoke this invitation? Its link will stop working.'))return mutate('revoke',{id:r.id},'Invitation revoked.');};
- $('familyLinks').innerHTML=familyLinks.map(r=>'<p class="small" data-id="'+esc(r.id)+'">'+(r.revoked?'Revoked':'Active')+' · '+esc(fmtDate(r.created_at))+' '+(!r.revoked?'<button data-action="copy">Copy private link</button> <button data-action="revoke">Revoke</button>':'')+'</p>').join('');
- $('familyLinks').onclick=e=>{const btn=e.target.closest('button');if(!btn)return;const r=familyLinks.find(x=>x.id===btn.parentElement.dataset.id);if(!r||r.revoked)return;if(btn.dataset.action==='copy')copyLink(link('family',r.token));if(btn.dataset.action==='revoke'&&confirm('Revoke this family dashboard link?'))mutate('family_revoke',{id:r.id},'Dashboard link revoked.');};
- }}
-async function refresh(isAdmin){try{if(isAdmin){const data=await admin('list');rows=data.invitations;familyLinks=data.family_links;}else rows=await rpc('wedding_family',{p_token:token});renderRows(isAdmin);}catch(e){rows=[];familyLinks=[];renderRows(isAdmin);message(e.message,true);}}
-async function mutate(action,data,success){if(busy)return;busy=true;try{await admin(action,data);await refresh(true);message(success);}catch(e){message(e.message,true);}finally{busy=false;}}
+function guestActions(r){
+ const regular='<button data-action="copy">Copy link</button><button data-action="share">WhatsApp</button><button data-action="edit">Edit</button><button data-action="response">Correct RSVP</button><button data-action="revoke">Revoke</button>';
+ return '<div class="row-actions" data-id="'+esc(r.id)+'">'+(r.revoked?'':regular)+'<button class="danger-action" data-action="delete">Delete</button></div>';
+}
+function guestCard(r){
+ const status=r.revoked?'revoked':r.status,notAttending=r.revoked||r.status==='pending'?'—':r.allocated-r.attending;
+ return '<article class="guest-card"><div class="guest-card-head"><h3>'+esc(r.guest_name)+'</h3><span class="guest-status" data-state="'+esc(status)+'">'+esc(status)+'</span></div><div class="guest-card-metrics"><div><span>Allocated</span><strong>'+esc(r.allocated)+'</strong></div><div><span>Confirmed</span><strong>'+esc(r.attending)+'</strong></div><div><span>Not attending</span><strong>'+esc(notAttending)+'</strong></div></div><div class="guest-card-meta"><span>Opened</span><strong>'+esc(fmtDate(r.opened_at))+'</strong><span>Responded</span><strong>'+esc(fmtDate(r.responded_at))+'</strong></div>'+guestActions(r)+'</article>';
+}
+function renderRows(){
+ $('stats').innerHTML=stats(rows).map(([k,v])=>'<div class="stat"><strong>'+esc(v)+'</strong>'+esc(k)+(k==='Confirmed thaal'?'<small class="thaal-note">8 guests per thaal · rounded up</small>':'')+'</div>').join('');
+ const list=filtered();
+ $('tableBody').innerHTML=list.map(r=>'<tr><td>'+esc(r.guest_name)+'</td><td>'+esc(r.allocated)+'</td><td>'+esc(r.attending)+'</td><td>'+esc(r.revoked?'revoked':r.status)+'</td><td>'+esc(fmtDate(r.opened_at))+'</td><td>'+esc(fmtDate(r.responded_at))+'</td><td>'+guestActions(r)+'</td></tr>').join('')||'<tr><td colspan="7">No invitations found.</td></tr>';
+ $('guestCards').innerHTML=list.map(guestCard).join('')||'<p class="guest-empty">No invitations found.</p>';
+}
+function openDeleteInvitation(r){
+ if(busy)return;
+ const d=$('deleteInvitationDialog'),input=$('deleteNameInput'),btn=$('confirmDelete'),cancel=$('cancelDelete');
+ $('deleteGuestName').textContent=r.guest_name;$('deleteError').textContent='';input.value='';input.disabled=false;btn.disabled=true;cancel.disabled=false;
+ input.oninput=()=>{btn.disabled=input.value!==r.guest_name||busy;};
+ cancel.onclick=()=>{if(!busy)d.close();};d.oncancel=e=>{if(busy)e.preventDefault();};
+ $('deleteInvitationForm').onsubmit=async e=>{e.preventDefault();if(busy||input.value!==r.guest_name)return;busy=true;btn.disabled=true;input.disabled=true;cancel.disabled=true;$('deleteError').textContent='';
+ try{await admin('delete',{id:r.id,confirm_name:input.value});d.close();rows=rows.filter(x=>x.id!==r.id);renderRows();if(await refresh())message('Invitation permanently deleted.');}
+ catch(e){$('deleteError').textContent=e.message;}finally{busy=false;input.disabled=false;cancel.disabled=false;btn.disabled=input.value!==r.guest_name;}};
+ d.showModal();input.focus();
+}
+async function handleGuestAction(e){
+ const btn=e.target.closest('button[data-action]');if(!btn)return;const r=rows.find(x=>x.id===btn.closest('[data-id]')?.dataset.id);if(!r)return;const action=btn.dataset.action;
+ if(action==='delete')return openDeleteInvitation(r);if(r.revoked)return;
+ if(action==='copy')return copyLink(guestLink(r));
+ if(action==='share'){const url='https://wa.me/?text='+encodeURIComponent('You are warmly invited to Khadijah & Qutubuddin’s wedding celebration. '+guestLink(r));window.open(url,'_blank','noopener,noreferrer');return;}
+ if(action==='edit'){const name=prompt('Guest or family name',r.guest_name);if(name===null)return;const count=prompt('Maximum allocated guests',r.allocated);if(count===null)return;const n=Number(count);if(!name.trim()||name.trim().length>160||!Number.isInteger(n)||n<Math.max(1,r.attending)||n>100)return message('Enter a valid guest name and allocation.',true);return mutate('edit',{id:r.id,guest_name:name.trim(),allocated:n},'Invitation updated.');}
+ if(action==='response'){const status=prompt('Enter accepted, declined or pending',r.status);if(status===null)return;if(!['accepted','declined','pending'].includes(status))return message('Invalid RSVP status.',true);let n=0;if(status==='accepted'){const count=prompt('Confirmed attendees (1–'+r.allocated+')',r.attending||1);if(count===null)return;n=Number(count);if(!Number.isInteger(n)||n<1||n>r.allocated)return message('Invalid attendee count.',true);}return mutate('response',{id:r.id,status,attending:n},'RSVP corrected.');}
+ if(action==='revoke'&&confirm('Revoke this invitation? Its links will stop working.'))return mutate('revoke',{id:r.id},'Invitation revoked.');
+}
+let refreshSequence=0;
+async function refresh(){const seq=++refreshSequence,session=accessToken;try{const data=await admin('list');if(seq!==refreshSequence||session!==accessToken||!$('tableBody'))return false;rows=Array.isArray(data.invitations)?data.invitations:[];renderRows();return true;}catch(e){if(seq===refreshSequence&&session===accessToken)message(e.message,true);return false;}}
+async function mutate(action,data,success){if(busy)return;busy=true;try{await admin(action,data);if(await refresh())message(success);}catch(e){message(e.message,true);}finally{busy=false;}}
 function login(){root.className='admin';root.innerHTML='<section class="panel"><h1>Wedding administration</h1><p>Sign in with your authorized Supabase account.</p><form id="loginForm"><label>Email<input name="email" type="email" autocomplete="username" required></label><label>Password<input name="password" type="password" autocomplete="current-password" required></label><button class="primary">Sign in</button><p id="loginError" role="alert"></p></form></section>';
- $('loginForm').onsubmit=async e=>{e.preventDefault();const form=e.currentTarget,btn=form.querySelector('button');btn.disabled=true;try{const r=await request('/auth/v1/token?grant_type=password',{email:form.elements.email.value,password:form.elements.password.value});accessToken=r.access_token;await admin('list');form.reset();renderDashboard(true);await refresh(true);timer=setInterval(()=>refresh(true),30000);}catch(e){accessToken='';$('loginError').textContent=e.message;btn.disabled=false;}};}
+ $('loginForm').onsubmit=async e=>{e.preventDefault();const form=e.currentTarget,btn=form.querySelector('button');btn.disabled=true;try{const r=await request('/auth/v1/token?grant_type=password',{email:form.elements.email.value,password:form.elements.password.value});accessToken=r.access_token;await admin('list');form.reset();renderDashboard();await refresh();timer=setInterval(()=>{if(!busy)refresh();},30000);}catch(e){accessToken='';$('loginError').textContent=e.message;btn.disabled=false;}};}
 // Guest invitation requires a mobile browser identity, not merely a narrow window.
 function isMobileInvitationDevice(device={}){
  const ua=String(device.userAgent||''),platform=String(device.platform||''),hint=String(device.userAgentData?.platform||'');
@@ -208,5 +243,5 @@ function showMobileOnly(){
  root.className='mobile-only-message';
  root.textContent='Please open this website on a mobile device.';
 }
-async function main(){if(path==='/admin')return login();if(path==='/family'){if(!/^[a-f0-9]{64}$/.test(token))return errorScreen('Invalid private dashboard link.');await rpc('wedding_family',{p_token:token});renderDashboard(false);await refresh(false);timer=setInterval(()=>refresh(false),20000);return;}if(!isMobileInvitationDevice(navigator))return showMobileOnly();return invitation();}
+async function main(){if(path==='/admin')return login();if(path==='/family')return errorScreen('Private family dashboard access has been disabled. Please contact an administrator.');if(!isMobileInvitationDevice(navigator))return showMobileOnly();return invitation();}
 main().catch(e=>errorScreen(e.message||'This invitation is unavailable.'));
