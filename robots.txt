@@ -2,14 +2,14 @@ User-agent: WhatsApp
 Allow: /$
 Allow: /index.html$
 Allow: /invite$
-Allow: /assets/wedding-share-v2.png$
+Allow: /assets/wedding-share-v3.png$
 Disallow: /
 
 User-agent: facebookexternalhit
 Allow: /$
 Allow: /index.html$
 Allow: /invite$
-Allow: /assets/wedding-share-v2.png$
+Allow: /assets/wedding-share-v3.png$
 Disallow: /
 
 User-agent: *
