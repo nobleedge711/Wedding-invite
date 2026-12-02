@@ -122,7 +122,7 @@ async function runRegression(app, html, css) {
  doc.hidden=false;handlers.visibilitychange();await Promise.resolve();check('Music resumes when previously enabled',plays===2&&!mock.paused);
  button.onclick();doc.hidden=true;handlers.visibilitychange();doc.hidden=false;handlers.visibilitychange();check('Manual mute persists across visibility changes',mock.paused&&plays===2&&button['aria-pressed']==='false');
  button.onclick();await Promise.resolve();check('Manual play resumes',plays===3&&!mock.paused);winHandlers.pagehide();check('Pagehide pauses music',mock.paused);
- check('Reference-frame gold preserves the actual background and original media references',html.includes('/assets/ivory-floral-maroon.jpg')&&html.includes('maroon-45')&&foil.includes('--foil-gradient:linear-gradient(180deg')&&!foil.includes('url('));
+ check('Reference-frame gold preserves the actual background and original media references',html.includes('/assets/ivory-floral-maroon.jpg')&&html.includes('maroon-46')&&foil.includes('--foil-gradient:linear-gradient(180deg')&&!foil.includes('url('));
  check('Opening has accessible Bismillah artwork and live editable religious text',html.includes('class="religious-sheet live-religious" lang="ar" dir="rtl"')&&html.includes('alt="بسم الله الرحمن الرحيم"')&&html.includes('/assets/bismillah-reference-maroon.svg')&&html.includes('الحمد لله والشكر لوليه</p>')&&!html.includes('/assets/religious-blessing-gold.svg'));
  check('Names retain original vector path references without black strokes',['bride','groom'].every(n=>html.includes('/assets/'+n+'-polished.svg'))&&css.includes('#couplePage .person img{\n opacity:1;mix-blend-mode:normal;')&&!css.includes('-webkit-text-stroke:0.25px #000'));
  const reading=css.slice(css.lastIndexOf('/* Readability edition'),css.lastIndexOf('/* December ivory & maroon edition'));
@@ -221,7 +221,7 @@ async function runRegression(app, html, css) {
  check('Guest routes block desktop before any guest invitation or RPC initialization',actions.join(',')==='blocked,blocked,blocked');
  actions=[];await runMain('/invite',phone);await runMain('/admin',desktopDevices[0]);await runMain('/family',desktopDevices[1]);
  check('Mobile invitations and admin route are preserved; family access is disabled',actions.join(',')==='invite,admin,family-disabled');
- check('Blocked message is plain text with a white background and new JS cache version',app.includes("root.textContent='Please open this website on a mobile device.'")&&css.includes('body.mobile-only-blocked{margin:0;background:#fff')&&html.includes('/app.js?v=maroon-45'));
+ check('Blocked message is plain text with a white background and new JS cache version',app.includes("root.textContent='Please open this website on a mobile device.'")&&css.includes('body.mobile-only-blocked{margin:0;background:#fff')&&html.includes('/app.js?v=maroon-46'));
  }
  {
  const resolverSource=app.slice(app.indexOf('function resolveWeddingRoute('),app.indexOf('const C='));
@@ -258,6 +258,16 @@ async function runRegression(app, html, css) {
  let invalid=0;for(const values of [{status:'accepted',attending:11},{status:'accepted',attending:0},{status:'accepted',attending:1.5},{status:'unknown',attending:2}]){try{payload(r,'response',values);}catch{invalid++;}}
  check('RSVP correction rejects invalid status and out-of-range counts',invalid===4);
  check('Guest editor uses native dialogs and status and attendee selectors, replacing browser prompts',app.includes('id="guestEditor"')&&app.includes('id="editorName"')&&app.includes('id="editorAllocated"')&&app.includes('id="editorStatus"')&&app.includes('id="editorAttending"')&&app.includes("openGuestEditor(r,action)")&&!app.includes("prompt('Guest or family name'")&&!app.includes("prompt('Enter accepted, declined or pending'"));
+ }
+ {
+ const short='K8x2mP7qR4',old='Ab1_Xy7-zR2mN9Qa',long='a'.repeat(64),origin='https://example.test';
+ const fromHash=new Function(section('function shortCodeFromHash(','const invitationShortCode=')+';return shortCodeFromHash;')();
+ const params={get:k=>k==='s'?old:null};
+ check('Bare 10-character fragment and previous s= fragments are supported',fromHash('#'+short,params)===short&&fromHash('#s='+old,params)===old);
+ const linkFn=new Function(section('function guestLink(','async function copyLink')+';return guestLink;')();
+ check('Copy and WhatsApp prefer the new shorter URL but preserve legacy fallback',linkFn({compact_code:short,short_code:old,token:long},origin)===origin+'/#'+short&&linkFn({short_code:old,token:long},origin)===origin+'/#s='+old);
+ const calls=[];const guest=await resolve('',async(name,body)=>{calls.push([name,body]);return name==='wedding_resolve_short'?long:{...initial,opened:body.p_open};})(true,short);
+ check('Compact invitation resolves to original guest token and attendance',guest.allocated===4&&calls[0][1].p_code===short&&calls[1][1].p_token===long);
  }
  return results;
 }

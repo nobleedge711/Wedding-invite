@@ -12,6 +12,11 @@ function resolveWeddingRoute(loc,entry=''){
 }
 const C=window.WEDDING_CONFIG||{}, root=document.getElementById('root'), fragment=new URLSearchParams(location.hash.slice(1)), path=resolveWeddingRoute(location,document.body.dataset.dashboard||'');
 let token=fragment.get('token')||'';
+function shortCodeFromHash(hash,params){
+ const bare=String(hash||'').replace(/^#/,'');
+ return /^[A-Za-z0-9_-]{10}$/.test(bare)?bare:params.get('s')||'';
+}
+const invitationShortCode=shortCodeFromHash(location.hash,fragment);
 const $=id=>document.getElementById(id), esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let accessToken='', guest=null, rows=[], busy=false, timer=null, music=null;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -128,9 +133,9 @@ function observe(){
  document.addEventListener('visibilitychange',()=>{syncVideo();document.body.classList.toggle('pause-petals',document.hidden);});
 }
 function publicGuest(reason='none'){return {guest_name:'',allocated:0,status:'pending',attending:0,closed:false,public_view:true,reason};}
-async function loadInvitationGuest(open,code=typeof fragment==='undefined'?'':fragment.get('s')||''){
+async function loadInvitationGuest(open,code=typeof invitationShortCode==='undefined'?'':invitationShortCode){
  if(!token&&code){
-  if(!/^[A-Za-z0-9_-]{16}$/.test(code))return publicGuest('invalid');
+  if(!/^(?:[A-Za-z0-9_-]{10}|[A-Za-z0-9_-]{16})$/.test(code))return publicGuest('invalid');
   try{const resolved=await rpc('wedding_resolve_short',{p_code:code});
    if(typeof resolved!=='string'||!/^[a-f0-9]{64}$/.test(resolved))return publicGuest('invalid');token=resolved;
   }catch(e){return publicGuest(/invalid invitation/i.test(e.message)?'invalid':'unavailable');}
@@ -153,7 +158,7 @@ async function invitation(){
 function stats(data){const a=data.filter(x=>!x.revoked),accepted=a.filter(x=>x.status==='accepted'),declined=a.filter(x=>x.status==='declined'),pending=a.filter(x=>x.status==='pending'),sum=(r,k)=>r.reduce((v,x)=>v+Number(x[k]||0),0),confirmed=sum(accepted,'attending');
  return [['Allocated guests',sum(a,'allocated')],['Confirmed guests',confirmed],['Guests not attending',sum(accepted,'allocated')-confirmed+sum(declined,'allocated')],['Pending allocated',sum(pending,'allocated')],['Confirmed thaal',Math.ceil(confirmed/8)]];}
 const fmtDate=v=>v?new Intl.DateTimeFormat('en-IN',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Kolkata'}).format(new Date(v)):'—';
-function guestLink(r,origin=location.origin){return /^[A-Za-z0-9_-]{16}$/.test(r.short_code||'')?origin+'/#s='+r.short_code:origin+'/invite#token='+r.token;}
+function guestLink(r,origin=location.origin){return /^[A-Za-z0-9_-]{10}$/.test(r.compact_code||'')?origin+'/#'+r.compact_code:/^[A-Za-z0-9_-]{16}$/.test(r.short_code||'')?origin+'/#s='+r.short_code:origin+'/invite#token='+r.token;}
 async function copyLink(s){try{await navigator.clipboard.writeText(s);message('Link copied.');}catch{prompt('Copy this private link',s);}}
 function message(s,error=false){const el=$('dashboardMessage');if(el){el.textContent=s;el.classList.toggle('error',error);}}
 function filtered(){const search=($('search')?.value||'').trim().toLowerCase(),status=$('filter')?.value||'';return rows.filter(r=>r.guest_name.toLowerCase().includes(search)&&(!status||(status==='revoked'?r.revoked:!r.revoked&&r.status===status)));}
