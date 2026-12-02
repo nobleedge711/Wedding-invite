@@ -1559,9 +1559,9 @@ body.invitation-view{background:#fffefa;color:var(--ink)}
 @media(forced-colors:active){
  .invitation-view #envelope .letter-insert .insert-welcome{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;color:CanvasText!important;-webkit-text-fill-color:CanvasText!important;filter:none!important}
 }
-/* A flexible page may exceed the viewport; proximity snap never hides its end. */
-.invitation-view #letter{scroll-snap-type:y proximity}
-.invitation-view #letter .invitation-page{scroll-snap-stop:normal}
+/* Restore original native full-page snapping; oversized pages retain natural content height. */
+.invitation-view #letter{scroll-snap-type:y mandatory}
+.invitation-view #letter .invitation-page{scroll-snap-stop:always}
 .invitation-view #letter :is(#couplePage,#functionPage,#rsvp,#closingPage).invitation-page{
  display:flex;flex-direction:column;align-items:center;justify-content:center;
  height:auto;min-height:100vh;min-height:100dvh;max-height:none;
