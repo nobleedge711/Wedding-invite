@@ -182,5 +182,20 @@ async function refresh(isAdmin){try{if(isAdmin){const data=await admin('list');r
 async function mutate(action,data,success){if(busy)return;busy=true;try{await admin(action,data);await refresh(true);message(success);}catch(e){message(e.message,true);}finally{busy=false;}}
 function login(){root.className='admin';root.innerHTML='<section class="panel"><h1>Wedding administration</h1><p>Sign in with your authorized Supabase account.</p><form id="loginForm"><label>Email<input name="email" type="email" autocomplete="username" required></label><label>Password<input name="password" type="password" autocomplete="current-password" required></label><button class="primary">Sign in</button><p id="loginError" role="alert"></p></form></section>';
  $('loginForm').onsubmit=async e=>{e.preventDefault();const form=e.currentTarget,btn=form.querySelector('button');btn.disabled=true;try{const r=await request('/auth/v1/token?grant_type=password',{email:form.elements.email.value,password:form.elements.password.value});accessToken=r.access_token;await admin('list');form.reset();renderDashboard(true);await refresh(true);timer=setInterval(()=>refresh(true),30000);}catch(e){accessToken='';$('loginError').textContent=e.message;btn.disabled=false;}};}
-async function main(){if(path==='/admin')return login();if(path==='/family'){if(!/^[a-f0-9]{64}$/.test(token))return errorScreen('Invalid private dashboard link.');await rpc('wedding_family',{p_token:token});renderDashboard(false);await refresh(false);timer=setInterval(()=>refresh(false),20000);return;}return invitation();}
+// Guest invitation requires a mobile browser identity, not merely a narrow window.
+function isMobileInvitationDevice(device={}){
+ const ua=String(device.userAgent||''),platform=String(device.platform||''),hint=String(device.userAgentData?.platform||'');
+ if(device.userAgentData?.mobile===false)return false;
+ if(/^(Windows|macOS|Linux|Chrome OS)$/i.test(hint))return false;
+ if(/Windows NT|Macintosh|CrOS|X11/i.test(ua)||/^(Win32|Win64|MacIntel|Linux x86_64)$/i.test(platform))return false;
+ if(/\b(?:iPhone|iPad|iPod)\b/i.test(ua))return /\bMobile\b/i.test(ua);
+ if(/\bAndroid\b/i.test(ua))return /\bMobile\b/i.test(ua)||device.userAgentData?.mobile===true;
+ return false;
+}
+function showMobileOnly(){
+ document.body.classList.add('mobile-only-blocked');
+ root.className='mobile-only-message';
+ root.textContent='Please open this website on a mobile device.';
+}
+async function main(){if(path==='/admin')return login();if(path==='/family'){if(!/^[a-f0-9]{64}$/.test(token))return errorScreen('Invalid private dashboard link.');await rpc('wedding_family',{p_token:token});renderDashboard(false);await refresh(false);timer=setInterval(()=>refresh(false),20000);return;}if(!isMobileInvitationDevice(navigator))return showMobileOnly();return invitation();}
 main().catch(e=>errorScreen(e.message||'This invitation is unavailable.'));

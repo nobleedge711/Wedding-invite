@@ -1673,3 +1673,7 @@ body.invitation-view{background:#fffefa;color:var(--ink)}
 .invitation-view #letter #rsvp .response-sheet h2{
  font-size:clamp(43px,11vw,65px);
 }
+
+/* Desktop guest block: plain text only, no invitation artwork or animation. */
+body.mobile-only-blocked{margin:0;background:#fff;color:#111;font:16px/1.5 system-ui,sans-serif}
+.mobile-only-message{min-height:100vh;min-height:100dvh;display:grid;place-items:center;text-align:center;padding:24px;box-sizing:border-box}
