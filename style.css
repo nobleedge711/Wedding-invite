@@ -1646,9 +1646,7 @@ body.invitation-view{background:#fffefa;color:var(--ink)}
 .invitation-view #letter #functionPage .arch-composition h2,
 .invitation-view #letter #functionPage .arch-date :is(.weekday,.month),
 .invitation-view #letter #venue .venue-overlay h2,
-.invitation-view #letter #closingPage .host-names .eyebrow,
-.invitation-view #letter #rsvp .response-sheet h2,
-.invitation-view #letter #rsvp .response-sheet h2 i{
+.invitation-view #letter #closingPage .host-names .eyebrow{
  font-family:'Pinyon Script','Cormorant Garamond',Georgia,serif;
  font-style:normal;font-weight:400!important;font-synthesis:none;
  text-transform:none;letter-spacing:0;line-height:1.25;
@@ -1671,8 +1669,10 @@ body.invitation-view{background:#fffefa;color:var(--ink)}
  font-size:clamp(25px,6.4vw,39px);padding-inline:.12em;white-space:normal;line-height:1.35;
 }
 .invitation-view #letter #rsvp .response-sheet h2{
- font-size:clamp(43px,11vw,65px);
+ font-family:Georgia,'Times New Roman',serif;
+ font-size:clamp(32px,8.5vw,52px);font-style:normal;font-weight:400;line-height:1.2;letter-spacing:0;
 }
+.invitation-view #letter #rsvp .response-sheet h2 i{font-style:normal;font-weight:400}
 
 /* Desktop guest block: plain text only, no invitation artwork or animation. */
 body.mobile-only-blocked{margin:0;background:#fff;color:#111;font:16px/1.5 system-ui,sans-serif}
