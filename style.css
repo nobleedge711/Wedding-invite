@@ -1552,12 +1552,12 @@ body.invitation-view{background:#fffefa;color:var(--ink)}
 @supports ((-webkit-background-clip:text) or (background-clip:text)){
  .invitation-view #envelope .letter-insert .insert-welcome{
   background:linear-gradient(145deg,#8a5914 0%,#b98224 22%,#f5d17b 43%,#d8a648 58%,#9d681b 79%,#d4a74d 100%) center/100% 100% no-repeat!important;
-  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent!important;
-  filter:drop-shadow(0 -.35px .25px #fff1b899) drop-shadow(0 .65px .35px #70450e80)!important;
+  -webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important;
+  filter:none!important;
  }
 }
 @media(forced-colors:active){
- .invitation-view #envelope .letter-insert .insert-welcome{background:none!important;color:CanvasText!important;-webkit-text-fill-color:CanvasText!important;filter:none!important}
+ .invitation-view #envelope .letter-insert .insert-welcome{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;color:CanvasText!important;-webkit-text-fill-color:CanvasText!important;filter:none!important}
 }
 /* A flexible page may exceed the viewport; proximity snap never hides its end. */
 .invitation-view #letter{scroll-snap-type:y proximity}
