@@ -1637,3 +1637,39 @@ body.invitation-view{background:#fffefa;color:var(--ink)}
  .invitation-view #letter #closingPage .closing-date{margin-top:24px}
 }
 .invitation-view #musicToggle{right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom))}
+
+/* Pinyon Script — English invitation display text only; numbers remain legible. */
+@font-face{
+ font-family:'Pinyon Script';src:url('/assets/pinyon-script.ttf') format('truetype');
+ font-style:normal;font-weight:400;font-display:swap;
+}
+.invitation-view #letter #functionPage .arch-composition h2,
+.invitation-view #letter #functionPage .arch-date :is(.weekday,.month),
+.invitation-view #letter #venue .venue-overlay h2,
+.invitation-view #letter #closingPage .host-names .eyebrow,
+.invitation-view #letter #rsvp .response-sheet h2,
+.invitation-view #letter #rsvp .response-sheet h2 i{
+ font-family:'Pinyon Script','Cormorant Garamond',Georgia,serif;
+ font-style:normal;font-weight:400!important;font-synthesis:none;
+ text-transform:none;letter-spacing:0;line-height:1.25;
+}
+.invitation-view #letter #functionPage .arch-composition h2{
+ font-size:clamp(32px,min(9.4vw,6.5svh),56px);
+ padding-inline:.12em;white-space:normal;
+}
+.invitation-view #letter #functionPage .arch-date .weekday{
+ font-size:clamp(25px,6.2vw,37px);
+}
+.invitation-view #letter #functionPage .arch-date .month{
+ font-size:clamp(38px,min(10vw,6.6svh),62px);
+}
+.invitation-view #letter #venue .venue-overlay h2{
+ font-size:clamp(39px,min(11vw,6.8svh),57px);
+ padding-inline:.1em;line-height:1.12;
+}
+.invitation-view #letter #closingPage .host-names .eyebrow{
+ font-size:clamp(25px,6.4vw,39px);padding-inline:.12em;white-space:normal;line-height:1.35;
+}
+.invitation-view #letter #rsvp .response-sheet h2{
+ font-size:clamp(43px,11vw,65px);
+}

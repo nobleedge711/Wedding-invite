@@ -108,4 +108,9 @@ const bodoniFont=Buffer.from(readFileSync('assets/bodoni-moda.ttf.b64','utf8'),'
 if(bodoniFont.length!==162104||bodoniFont.readUInt32BE(0)!==0x00010000)throw Error('Invalid bundled Bodoni Moda font');
 writeFileSync('dist/assets/bodoni-moda.ttf',bodoniFont);
 copyFileSync('assets/BODONI-MODA-LICENSE.txt','dist/assets/BODONI-MODA-LICENSE.txt');
+// Self-hosted Pinyon Script, SIL OFL 1.1; upstream google/fonts blob fb2458f7cdd09cffdcf6b8008617fc9d203ff04c.
+const pinyonFont=Buffer.from(readFileSync('assets/pinyon-script.ttf.b64','utf8'),'base64');
+if(pinyonFont.length!==151412||pinyonFont.readUInt32BE(0)!==0x00010000)throw Error('Invalid bundled Pinyon Script font');
+writeFileSync('dist/assets/pinyon-script.ttf',pinyonFont);
+copyFileSync('assets/PINYON-LICENSE.txt','dist/assets/PINYON-LICENSE.txt');
 console.log('Static wedding release built. Complete content and live-browser checks before sharing guest links.');

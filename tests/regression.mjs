@@ -122,7 +122,7 @@ async function runRegression(app, html, css) {
  doc.hidden=false;handlers.visibilitychange();await Promise.resolve();check('Music resumes when previously enabled',plays===2&&!mock.paused);
  button.onclick();doc.hidden=true;handlers.visibilitychange();doc.hidden=false;handlers.visibilitychange();check('Manual mute persists across visibility changes',mock.paused&&plays===2&&button['aria-pressed']==='false');
  button.onclick();await Promise.resolve();check('Manual play resumes',plays===3&&!mock.paused);winHandlers.pagehide();check('Pagehide pauses music',mock.paused);
- check('Reference-frame gold preserves the actual background and original media references',html.includes('/assets/ivory-floral-maroon.jpg')&&html.includes('maroon-39')&&foil.includes('--foil-gradient:linear-gradient(180deg')&&!foil.includes('url('));
+ check('Reference-frame gold preserves the actual background and original media references',html.includes('/assets/ivory-floral-maroon.jpg')&&html.includes('maroon-40')&&foil.includes('--foil-gradient:linear-gradient(180deg')&&!foil.includes('url('));
  check('Opening has accessible Bismillah artwork and live editable religious text',html.includes('class="religious-sheet live-religious" lang="ar" dir="rtl"')&&html.includes('alt="بسم الله الرحمن الرحيم"')&&html.includes('/assets/bismillah-reference-maroon.svg')&&html.includes('الحمد لله والشكر لوليه</p>')&&!html.includes('/assets/religious-blessing-gold.svg'));
  check('Names retain original vector path references without black strokes',['bride','groom'].every(n=>html.includes('/assets/'+n+'-polished.svg'))&&css.includes('#couplePage .person img{\n opacity:1;mix-blend-mode:normal;')&&!css.includes('-webkit-text-stroke:0.25px #000'));
  const reading=css.slice(css.lastIndexOf('/* Readability edition'),css.lastIndexOf('/* December ivory & maroon edition'));
@@ -194,6 +194,8 @@ async function runRegression(app, html, css) {
  check('Envelope restores original metallic finish and accessible fallback',six.includes('linear-gradient(145deg,#8a5914 0%,#b98224 22%,#f5d17b 43%')&&six.includes('-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important')&&six.includes('forced-colors:active'));
  check('Stable floral sizing and scrollable pages',six.includes('background-size:100% 100svh')&&six.includes('scroll-snap-type:y mandatory')&&six.includes('scroll-snap-stop:always')&&!six.includes('scroll-snap-type:y proximity')&&six.includes('height:auto;min-height:100vh;min-height:100dvh;max-height:none'));
  check('Clear date numbers, logo/date in normal flow with independent margin',six.includes('position:static;inset:auto;transform:none;flex:none')&&six.includes('margin:clamp(24px,4svh,44px)')&&six.includes("font-family:Georgia,'Times New Roman',serif")&&six.includes('font-variant-numeric:lining-nums tabular-nums'));
+ const pinyon=css.slice(css.lastIndexOf('/* Pinyon Script'));
+ check('Pinyon Script is self-hosted and restricted to English display headings and date words',pinyon.includes("src:url('/assets/pinyon-script.ttf')")&&pinyon.includes('.arch-composition h2')&&pinyon.includes('.arch-date :is(.weekday,.month)')&&pinyon.includes('.host-names .eyebrow')&&!pinyon.includes('.date-number')&&!pinyon.includes('.closing-date')&&!pinyon.includes('.arabic'));
  return results;
 }
 const results=await runRegression(readFileSync('app.js','utf8'),readFileSync('index.html','utf8'),readFileSync('style.css','utf8'));
