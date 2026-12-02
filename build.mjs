@@ -116,20 +116,21 @@ writeFileSync('dist/assets/pinyon-script.ttf',pinyonFont);
 copyFileSync('assets/PINYON-LICENSE.txt','dist/assets/PINYON-LICENSE.txt');
 writeWeddingSharePreview('dist/assets/wedding-share-v3.png','dist/assets/bride-polished.svg','dist/assets/groom-polished.svg');
 // Prefer the approved floral photo when it has been uploaded to the repository.
-function floralPreviewMeta(source){
- return source.replaceAll('wedding-share-v3.png','wedding-share-floral.jpg')
+function floralPreviewMeta(source,filename='wedding-share-floral.jpg'){
+ return source.replaceAll('wedding-share-v3.png',filename)
  .replace('property="og:image:type" content="image/png"','property="og:image:type" content="image/jpeg"')
  .replace('property="og:image:width" content="1200"','property="og:image:width" content="1199"')
  .replace('property="og:image:height" content="630"','property="og:image:height" content="675"')
  .replace('Original Arabic bride and groom calligraphy, 14 January 2027','Golden Arabic bride and groom calligraphy on white floral wedding artwork');
 }
 
-const floralSource='wedding-share-floral.jpg';
+const floralSource=existsSync('wedding-share-floral-fi-shadima.jpg')?'wedding-share-floral-fi-shadima.jpg':'wedding-share-floral.jpg';
 if(existsSync(floralSource)){
  const floral=readFileSync(floralSource);
  if(floral.length<1024||floral.length>600000||floral[0]!==255||floral[1]!==216||floral[floral.length-2]!==255||floral[floral.length-1]!==217)throw Error('Invalid approved wedding preview JPEG');
- copyFileSync(floralSource,'dist/assets/wedding-share-floral.jpg');
- writeFileSync('dist/index.html',floralPreviewMeta(readFileSync('dist/index.html','utf8')));
+ copyFileSync(floralSource,'dist/assets/'+floralSource);
+ if(floralSource!=='wedding-share-floral.jpg'&&existsSync('wedding-share-floral.jpg'))copyFileSync('wedding-share-floral.jpg','dist/assets/wedding-share-floral.jpg');
+ writeFileSync('dist/index.html',floralPreviewMeta(readFileSync('dist/index.html','utf8'),floralSource));
  console.log('Approved floral WhatsApp preview enabled.');
 }else{
  console.log('Approved floral preview not uploaded; retaining the existing valid preview.');
