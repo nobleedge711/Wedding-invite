@@ -1,2 +1,16 @@
+User-agent: WhatsApp
+Allow: /$
+Allow: /index.html$
+Allow: /invite$
+Allow: /assets/wedding-share-v1.png$
+Disallow: /
+
+User-agent: facebookexternalhit
+Allow: /$
+Allow: /index.html$
+Allow: /invite$
+Allow: /assets/wedding-share-v1.png$
+Disallow: /
+
 User-agent: *
 Disallow: /

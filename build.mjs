@@ -1,5 +1,6 @@
 import {existsSync, mkdirSync, copyFileSync, readFileSync, writeFileSync, rmSync} from 'node:fs';
 import {inflateRawSync} from 'node:zlib';
+import {writeWeddingSharePreview} from './render-share-preview.mjs';
 const media=['paper.webp','bride.webp','groom.webp','monogram.webp','religious.webp','venue.jpg','venue.mp4'];
 const font=['kanz-al-marjaan.ttf','FONT-LICENSE.txt','cormorant-regular.woff2','cormorant-italic.woff2','CORMORANT-LICENSE.txt','botanical.svg','host-flourish.svg','garden-corner.svg','garden-sprig.svg','white-gold-corners.svg','white-gold-garland.svg','marriage-calligraphy-maroon.svg','bismillah-reference-maroon.svg'];
 const archive='wedding-media.zip';
@@ -113,4 +114,5 @@ const pinyonFont=Buffer.from(readFileSync('assets/pinyon-script.ttf.b64','utf8')
 if(pinyonFont.length!==151412||pinyonFont.readUInt32BE(0)!==0x00010000)throw Error('Invalid bundled Pinyon Script font');
 writeFileSync('dist/assets/pinyon-script.ttf',pinyonFont);
 copyFileSync('assets/PINYON-LICENSE.txt','dist/assets/PINYON-LICENSE.txt');
+writeWeddingSharePreview('dist/assets/wedding-share-v1.png');
 console.log('Static wedding release built. Complete content and live-browser checks before sharing guest links.');

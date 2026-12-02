@@ -269,6 +269,7 @@ async function runRegression(app, html, css) {
  const calls=[];const guest=await resolve('',async(name,body)=>{calls.push([name,body]);return name==='wedding_resolve_short'?long:{...initial,opened:body.p_open};})(true,short);
  check('Compact invitation resolves to original guest token and attendance',guest.allocated===4&&calls[0][1].p_code===short&&calls[1][1].p_token===long);
  }
+ check('Wedding sharing metadata is generic, static and includes a landscape PNG',html.includes('property="og:title" content="Khadijah &amp; Qutbuddin | Wedding Invitation"')&&html.includes('property="og:image" content="https://wedding-invite-dl6.pages.dev/assets/wedding-share-v1.png"')&&html.includes('property="og:image:width" content="1200"')&&html.includes('property="og:image:height" content="630"')&&!html.slice(0,html.indexOf('</head>')).includes('#token=')&&html.includes('noindex,nofollow,noarchive'));
  return results;
 }
 const results=await runRegression(readFileSync('app.js','utf8'),readFileSync('index.html','utf8'),readFileSync('style.css','utf8'));
