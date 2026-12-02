@@ -93,14 +93,16 @@ rmSync('dist',{recursive:true,force:true});mkdirSync('dist/assets',{recursive:tr
 for(const p of ['index.html','style.css','app.js','config.js','_redirects','_headers','robots.txt','wedding.ics'])copyFileSync(p,'dist/'+p);
 for(const m of [...media,...artwork,...gardenArt,...classicalArt,...textureArt,...brightArt,...pillarArt,...archArt,...whiteGoldArt,...whiteFlowerArt,...finalArt,...maroonArt,...font]){const p='assets/'+m;if(existsSync(p))copyFileSync(p,'dist/'+p);else writeFileSync('dist/'+p,imported.get(p));}
 
-// Preserve original name vectors, with a single readable gold fill and no bevel.
-function solidName(source){
+// Retain the exact original vector path and image alpha; only change the metal finish.
+function polishedName(source){
  const text=source.toString('utf8');
  const gradient=/<linearGradient id="gold"[^>]*>[\s\S]*?<\/linearGradient>/;
  if(!gradient.test(text)||!text.includes('<path fill="url(#gold)"'))throw Error('Unexpected calligraphy SVG');
- return text.replace(gradient,'').replaceAll('fill="url(#gold)"','fill="#94641b"');
+ const metal='<linearGradient id="gold" x1=".10" y1="0" x2=".80" y2="1"><stop offset="0" stop-color="#8a5914"/><stop offset=".22" stop-color="#b98224"/><stop offset=".43" stop-color="#f5d17b"/><stop offset=".58" stop-color="#d8a648"/><stop offset=".79" stop-color="#9d681b"/><stop offset="1" stop-color="#d4a74d"/></linearGradient>';
+ const bevel='<filter id="polishedMetal" x="-12%" y="-12%" width="124%" height="124%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="2.1" result="soft"/><feOffset in="soft" dx="4.5" dy="5.5" result="shiftDown"/><feComposite in="SourceAlpha" in2="shiftDown" operator="out" result="upperRim"/><feFlood flood-color="#fff1b8" flood-opacity=".95" result="light"/><feComposite in="light" in2="upperRim" operator="in" result="litRim"/><feOffset in="soft" dx="-4.5" dy="-5.5" result="shiftUp"/><feComposite in="SourceAlpha" in2="shiftUp" operator="out" result="lowerRim"/><feFlood flood-color="#70450e" flood-opacity=".92" result="shade"/><feComposite in="shade" in2="lowerRim" operator="in" result="darkRim"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="darkRim"/><feMergeNode in="litRim"/></feMerge></filter>';
+ return text.replace(gradient,metal+bevel).replace('<path fill="url(#gold)"','<path filter="url(#polishedMetal)" fill="url(#gold)"');
 }
-for(const name of ['bride','groom'])writeFileSync('dist/assets/'+name+'-polished.svg',solidName(readFileSync('dist/assets/'+name+'.svg')));
+for(const name of ['bride','groom'])writeFileSync('dist/assets/'+name+'-polished.svg',polishedName(readFileSync('dist/assets/'+name+'.svg')));
 // Self-hosted Bodoni Moda, SIL OFL 1.1; upstream google/fonts blob c5d582f8003ae692761dd8e9ce69de23cb9fea53.
 const bodoniFont=Buffer.from(readFileSync('assets/bodoni-moda.ttf.b64','utf8'),'base64');
 if(bodoniFont.length!==162104||bodoniFont.readUInt32BE(0)!==0x00010000)throw Error('Invalid bundled Bodoni Moda font');

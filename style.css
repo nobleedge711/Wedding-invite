@@ -1544,3 +1544,96 @@ body.invitation-view{background:#fffefa;color:var(--ink)}
  .invitation-view #letter #functionPage .arch-composition .function-title,
  .invitation-view #letter #closingPage.stationery.invitation-page .host-names > p:is(.closing-arabic,.eyebrow){color:CanvasText!important;-webkit-text-fill-color:CanvasText!important}
 }
+
+/* Six-point refinement: selective metal, readable dates and responsive clearance. */
+.invitation-view #envelope .letter-insert .insert-welcome{
+ color:#8a5914!important;-webkit-text-fill-color:#8a5914!important;
+}
+@supports ((-webkit-background-clip:text) or (background-clip:text)){
+ .invitation-view #envelope .letter-insert .insert-welcome{
+  background:linear-gradient(145deg,#8a5914 0%,#b98224 22%,#f5d17b 43%,#d8a648 58%,#9d681b 79%,#d4a74d 100%) center/100% 100% no-repeat!important;
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent!important;
+  filter:drop-shadow(0 -.35px .25px #fff1b899) drop-shadow(0 .65px .35px #70450e80)!important;
+ }
+}
+@media(forced-colors:active){
+ .invitation-view #envelope .letter-insert .insert-welcome{background:none!important;color:CanvasText!important;-webkit-text-fill-color:CanvasText!important;filter:none!important}
+}
+/* A flexible page may exceed the viewport; proximity snap never hides its end. */
+.invitation-view #letter{scroll-snap-type:y proximity}
+.invitation-view #letter .invitation-page{scroll-snap-stop:normal}
+.invitation-view #letter :is(#couplePage,#functionPage,#rsvp,#closingPage).invitation-page{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;
+ height:auto;min-height:100vh;min-height:100dvh;max-height:none;
+}
+.invitation-view #letter :is(#couplePage,#functionPage,#rsvp,#closingPage).invitation-page > :not(.soft-embossed-paper,.couple-floral-backdrop,.white-floral-backdrop,.petal-curtain){
+ flex-shrink:0;min-width:0;max-width:100%;
+}
+.invitation-view #letter :is(.couple-composition,.arch-composition,.response-sheet,.host-names){
+ box-sizing:border-box;min-width:0;max-width:100%;
+}
+.invitation-view #letter :is(.person-label,.family-line,.host-name,.response-copy,#guestGreeting){white-space:normal;overflow-wrap:break-word}
+.invitation-view #letter #blessings.religious.invitation-page{
+ --opening-band:clamp(62px,12svh,112px);
+ min-height:100vh;min-height:100dvh;
+ padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);
+}
+.invitation-view #letter #blessings .opening-floral-band{
+ flex:0 0 var(--opening-band);height:var(--opening-band);
+ background-size:100% 100vh;background-size:100% 100svh;
+}
+.invitation-view #letter #blessings .opening-floral-bottom{background-position:center bottom;margin-top:auto}
+.invitation-view #letter #blessings .religious-content{padding-top:clamp(8px,1.4svh,16px);padding-inline:clamp(10px,3.6vw,30px)}
+.invitation-view #letter #blessings .religious-sheet.live-religious{gap:clamp(7px,1.2svh,14px)}
+.invitation-view #letter #blessings .live-religious .first-intro{font-size:clamp(18px,min(5.5vw,2.85svh),32px);line-height:1.55}
+.invitation-view #letter #blessings .live-religious .first-praise{font-size:clamp(27px,min(8vw,4.6svh),48px)}
+.invitation-view #letter #blessings #continueInvitation{margin:4px auto 6px}
+.invitation-view #letter #functionPage .arch-composition h2{
+ font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-weight:500!important;
+ font-size:clamp(28px,min(8.2vw,6svh),52px);line-height:1.23;letter-spacing:0;white-space:normal;
+}
+.invitation-view #letter #functionPage .arch-date :is(.weekday,.month,.year){
+ font-family:'Bodoni Moda',Georgia,serif;font-style:normal;font-weight:500!important;
+ font-variant-numeric:lining-nums tabular-nums;line-height:1.3;
+}
+.invitation-view #letter #functionPage .arch-date .date-number{
+ font-family:Georgia,'Times New Roman',serif;font-style:normal;font-weight:500!important;
+ font-variant-numeric:lining-nums tabular-nums;letter-spacing:.015em;line-height:1.1;
+ font-size:clamp(76px,min(23vw,15svh),144px);
+}
+.invitation-view #letter #functionPage .arch-date .year{font-family:Georgia,'Times New Roman',serif;letter-spacing:.10em}
+.invitation-view #letter #venue.venue.invitation-page{height:auto;min-height:100vh;min-height:100dvh;max-height:none}
+.invitation-view #letter #venue .venue-overlay{flex-shrink:0;max-width:100%;min-width:0}
+.invitation-view #letter #venue .venue-overlay a{max-width:100%;white-space:normal}
+.invitation-view #letter #closingPage.stationery.invitation-page{
+ padding-top:max(clamp(54px,10svh,100px),env(safe-area-inset-top));
+ padding-bottom:max(clamp(70px,12svh,120px),env(safe-area-inset-bottom));
+ gap:0;
+}
+.invitation-view #letter #closingPage .host-names .eyebrow{
+ font-size:clamp(20px,5.4vw,30px);white-space:normal;line-height:1.3;
+}
+.invitation-view #letter #closingPage .closing-logo-polish{
+ display:block;position:relative;flex:none;
+ width:clamp(130px,43vw,245px);height:clamp(100px,18svh,190px);
+ max-width:85%;margin:4px auto 0;
+}
+.invitation-view #letter #closingPage .closing-logo-polish .closing-monogram{
+ position:static;display:block;width:100%;height:100%;min-height:0;
+ max-height:none;object-fit:contain;margin:0;transform:none;
+}
+.invitation-view #letter #closingPage .closing-date{
+ display:block;position:static;inset:auto;transform:none;flex:none;
+ margin:clamp(24px,4svh,44px) auto 0;padding:0;
+ font-family:Georgia,'Times New Roman',serif;font-style:normal;font-weight:500!important;
+ font-size:clamp(23px,6vw,35px);font-variant-numeric:lining-nums tabular-nums;
+ font-feature-settings:"lnum" 1,"tnum" 1;line-height:1.35;letter-spacing:.055em;
+ white-space:normal;overflow-wrap:normal;
+}
+@media(max-height:550px){
+ .invitation-view #letter :is(#couplePage,#functionPage,#closingPage).invitation-page{
+  padding-top:max(36px,env(safe-area-inset-top));padding-bottom:max(48px,env(safe-area-inset-bottom));
+ }
+ .invitation-view #letter #closingPage .closing-date{margin-top:24px}
+}
+.invitation-view #musicToggle{right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom))}
