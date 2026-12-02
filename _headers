@@ -19,3 +19,12 @@
   Cache-Control: no-cache
 /style.css
   Cache-Control: no-cache
+
+/admin
+  Cache-Control: no-store
+/admin.html
+  Cache-Control: no-store
+/family
+  Cache-Control: no-store
+/family.html
+  Cache-Control: no-store

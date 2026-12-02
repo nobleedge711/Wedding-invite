@@ -90,7 +90,7 @@ if(missingFont.length)throw Error('Release blocked: missing approved Kanz-al-Mar
 const fontBytes=readFileSync('assets/kanz-al-marjaan.ttf');if(fontBytes.length<48||fontBytes.readUInt32BE(0)!==0x00010000)throw Error('Release blocked: invalid TrueType font');
 if(!readFileSync('assets/FONT-LICENSE.txt','utf8').trim())throw Error('Release blocked: empty font license');
 rmSync('dist',{recursive:true,force:true});mkdirSync('dist/assets',{recursive:true});
-for(const p of ['index.html','style.css','app.js','config.js','_redirects','_headers','robots.txt','wedding.ics'])copyFileSync(p,'dist/'+p);
+for(const p of ['index.html','admin.html','family.html','style.css','app.js','config.js','_redirects','_headers','robots.txt','wedding.ics'])copyFileSync(p,'dist/'+p);
 for(const m of [...media,...artwork,...gardenArt,...classicalArt,...textureArt,...brightArt,...pillarArt,...archArt,...whiteGoldArt,...whiteFlowerArt,...finalArt,...maroonArt,...font]){const p='assets/'+m;if(existsSync(p))copyFileSync(p,'dist/'+p);else writeFileSync('dist/'+p,imported.get(p));}
 
 // Retain the exact original vector path and image alpha; only change the metal finish.

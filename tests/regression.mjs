@@ -122,7 +122,7 @@ async function runRegression(app, html, css) {
  doc.hidden=false;handlers.visibilitychange();await Promise.resolve();check('Music resumes when previously enabled',plays===2&&!mock.paused);
  button.onclick();doc.hidden=true;handlers.visibilitychange();doc.hidden=false;handlers.visibilitychange();check('Manual mute persists across visibility changes',mock.paused&&plays===2&&button['aria-pressed']==='false');
  button.onclick();await Promise.resolve();check('Manual play resumes',plays===3&&!mock.paused);winHandlers.pagehide();check('Pagehide pauses music',mock.paused);
- check('Reference-frame gold preserves the actual background and original media references',html.includes('/assets/ivory-floral-maroon.jpg')&&html.includes('maroon-41')&&foil.includes('--foil-gradient:linear-gradient(180deg')&&!foil.includes('url('));
+ check('Reference-frame gold preserves the actual background and original media references',html.includes('/assets/ivory-floral-maroon.jpg')&&html.includes('maroon-42')&&foil.includes('--foil-gradient:linear-gradient(180deg')&&!foil.includes('url('));
  check('Opening has accessible Bismillah artwork and live editable religious text',html.includes('class="religious-sheet live-religious" lang="ar" dir="rtl"')&&html.includes('alt="بسم الله الرحمن الرحيم"')&&html.includes('/assets/bismillah-reference-maroon.svg')&&html.includes('الحمد لله والشكر لوليه</p>')&&!html.includes('/assets/religious-blessing-gold.svg'));
  check('Names retain original vector path references without black strokes',['bride','groom'].every(n=>html.includes('/assets/'+n+'-polished.svg'))&&css.includes('#couplePage .person img{\n opacity:1;mix-blend-mode:normal;')&&!css.includes('-webkit-text-stroke:0.25px #000'));
  const reading=css.slice(css.lastIndexOf('/* Readability edition'),css.lastIndexOf('/* December ivory & maroon edition'));
@@ -221,7 +221,15 @@ async function runRegression(app, html, css) {
  check('Guest routes block desktop before any guest invitation or RPC initialization',actions.join(',')==='blocked,blocked,blocked');
  actions=[];await runMain('/invite',phone);await runMain('/admin',desktopDevices[0]);await runMain('/family',desktopDevices[1]);
  check('Mobile invitations and authenticated private dashboard routes retain their original entry paths',actions.join(',')==='invite,admin,rpc,family,refresh');
- check('Blocked message is plain text with a white background and new JS cache version',app.includes("root.textContent='Please open this website on a mobile device.'")&&css.includes('body.mobile-only-blocked{margin:0;background:#fff')&&html.includes('/app.js?v=maroon-41'));
+ check('Blocked message is plain text with a white background and new JS cache version',app.includes("root.textContent='Please open this website on a mobile device.'")&&css.includes('body.mobile-only-blocked{margin:0;background:#fff')&&html.includes('/app.js?v=maroon-42'));
+ }
+ {
+ const resolverSource=app.slice(app.indexOf('function resolveWeddingRoute('),app.indexOf('const C='));
+ const resolve=new Function(resolverSource+';return resolveWeddingRoute;')();
+ const loc=(pathname,search='')=>({pathname,search});
+ check('Dashboard routing supports dedicated pages, canonical URLs and trailing slashes',['/admin','/admin/','/admin.html'].every(p=>resolve(loc(p))==='/admin')&&['/family','/family/','/family.html'].every(p=>resolve(loc(p))==='/family'));
+ check('Dedicated dashboard entry wins over an unexpected rewritten URL',resolve(loc('/'),'admin')==='/admin'&&resolve(loc('/'),'family')==='/family');
+ check('Root query fallback supports both dashboard roles without altering guest invitation routes',resolve(loc('/','?dashboard=admin'))==='/admin'&&resolve(loc('/index.html','?dashboard=family'))==='/family'&&resolve(loc('/invite','?dashboard=admin'))==='/invite'&&resolve(loc('/'))==='/');
  }
  return results;
 }

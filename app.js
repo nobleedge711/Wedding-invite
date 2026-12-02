@@ -1,5 +1,16 @@
 'use strict';
-const C=window.WEDDING_CONFIG||{}, root=document.getElementById('root'), fragment=new URLSearchParams(location.hash.slice(1)), path=location.pathname.replace(/\/+$/,'')||'/', token=fragment.get('token')||'';
+function resolveWeddingRoute(loc,entry=''){
+ const pathname=(loc.pathname||'/').replace(/\/+$/,'')||'/';
+ const normalized=pathname.replace(/\.html$/i,'');
+ if(entry==='admin'||entry==='family')return '/'+entry;
+ if(normalized==='/admin'||normalized==='/family')return normalized;
+ if(pathname==='/'||normalized==='/index'){
+  const route=(loc.search||'').match(/(?:^\?|&)dashboard=(admin|family)(?:&|$)/)?.[1];
+  if(route==='admin'||route==='family')return '/'+route;
+ }
+ return normalized==='/index'?'/':normalized;
+}
+const C=window.WEDDING_CONFIG||{}, root=document.getElementById('root'), fragment=new URLSearchParams(location.hash.slice(1)), path=resolveWeddingRoute(location,document.body.dataset.dashboard||''), token=fragment.get('token')||'';
 const $=id=>document.getElementById(id), esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let accessToken='', guest=null, rows=[], familyLinks=[], busy=false, timer=null, music=null;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
