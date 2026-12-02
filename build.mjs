@@ -115,4 +115,23 @@ if(pinyonFont.length!==151412||pinyonFont.readUInt32BE(0)!==0x00010000)throw Err
 writeFileSync('dist/assets/pinyon-script.ttf',pinyonFont);
 copyFileSync('assets/PINYON-LICENSE.txt','dist/assets/PINYON-LICENSE.txt');
 writeWeddingSharePreview('dist/assets/wedding-share-v3.png','dist/assets/bride-polished.svg','dist/assets/groom-polished.svg');
+// Prefer the approved floral photo when it has been uploaded to the repository.
+function floralPreviewMeta(source){
+ return source.replaceAll('wedding-share-v3.png','wedding-share-floral.jpg')
+ .replace('property="og:image:type" content="image/png"','property="og:image:type" content="image/jpeg"')
+ .replace('property="og:image:width" content="1200"','property="og:image:width" content="1199"')
+ .replace('property="og:image:height" content="630"','property="og:image:height" content="675"')
+ .replace('Original Arabic bride and groom calligraphy, 14 January 2027','Golden Arabic bride and groom calligraphy on white floral wedding artwork');
+}
+
+const floralSource='wedding-share-floral.jpg';
+if(existsSync(floralSource)){
+ const floral=readFileSync(floralSource);
+ if(floral.length<1024||floral.length>600000||floral[0]!==255||floral[1]!==216||floral[floral.length-2]!==255||floral[floral.length-1]!==217)throw Error('Invalid approved wedding preview JPEG');
+ copyFileSync(floralSource,'dist/assets/wedding-share-floral.jpg');
+ writeFileSync('dist/index.html',floralPreviewMeta(readFileSync('dist/index.html','utf8')));
+ console.log('Approved floral WhatsApp preview enabled.');
+}else{
+ console.log('Approved floral preview not uploaded; retaining the existing valid preview.');
+}
 console.log('Static wedding release built. Complete content and live-browser checks before sharing guest links.');

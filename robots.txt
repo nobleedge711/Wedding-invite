@@ -3,6 +3,7 @@ Allow: /$
 Allow: /index.html$
 Allow: /invite$
 Allow: /assets/wedding-share-v3.png$
+Allow: /assets/wedding-share-floral.jpg$
 Disallow: /
 
 User-agent: facebookexternalhit
@@ -10,6 +11,7 @@ Allow: /$
 Allow: /index.html$
 Allow: /invite$
 Allow: /assets/wedding-share-v3.png$
+Allow: /assets/wedding-share-floral.jpg$
 Disallow: /
 
 User-agent: *
