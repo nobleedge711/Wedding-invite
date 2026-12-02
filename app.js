@@ -183,7 +183,8 @@ function renderDashboard(){
  root.className='admin';root.innerHTML='<h1>Wedding invitation manager</h1><p class="small">Khadijah &amp; Qutubuddin · 14 January 2027 · All times IST</p><div id="dashboardMessage" class="message" role="status"></div><div id="stats" class="stats"></div>'+
  '<section class="panel"><h2>Create personalized invitation</h2><form id="createForm"><label>Guest or family name<input name="name" maxlength="160" required></label><label>Maximum guests<input name="allocated" type="number" min="1" max="100" step="1" required></label><button class="primary">Create invitation</button></form></section>'+
  '<section class="panel guest-panel"><h2>Guest list</h2><div class="toolbar"><input id="search" placeholder="Search guest name" aria-label="Search guests"><select id="filter" aria-label="Filter RSVP"><option value="">All statuses</option><option value="accepted">Accepted</option><option value="declined">Declined</option><option value="pending">Pending</option><option value="revoked">Revoked</option></select><button id="export">Export Excel (.xlsx)</button><button id="refresh">Refresh</button><button id="logout">Sign out</button></div><div class="table-scroll"><table><thead><tr><th>Guest</th><th>Allocated</th><th>Attending</th><th>Status</th><th>Opened</th><th>Responded</th><th>Actions</th></tr></thead><tbody id="tableBody"></tbody></table></div><div id="guestCards" class="guest-cards"></div></section>'+
- '<dialog id="deleteInvitationDialog" class="admin-delete-dialog" aria-labelledby="deleteTitle"><form id="deleteInvitationForm"><h2 id="deleteTitle">Permanently delete invitation?</h2><p><strong id="deleteGuestName"></strong></p><p>This permanently deletes this guest, their RSVP and their allocation. Both invitation links will stop working. This cannot be undone.</p><label>Type the exact guest name to confirm<input id="deleteNameInput" autocomplete="off" spellcheck="false" required></label><p id="deleteError" role="alert"></p><div class="delete-actions"><button id="cancelDelete" type="button">Cancel</button><button id="confirmDelete" type="submit" class="danger-button" disabled>Permanently delete</button></div></form></dialog>';
+ '<dialog id="deleteInvitationDialog" class="admin-delete-dialog" aria-labelledby="deleteTitle"><form id="deleteInvitationForm"><h2 id="deleteTitle">Permanently delete invitation?</h2><p><strong id="deleteGuestName"></strong></p><p>This permanently deletes this guest, their RSVP and their allocation. Both invitation links will stop working. This cannot be undone.</p><label>Type the exact guest name to confirm<input id="deleteNameInput" autocomplete="off" spellcheck="false" required></label><p id="deleteError" role="alert"></p><div class="delete-actions"><button id="cancelDelete" type="button">Cancel</button><button id="confirmDelete" type="submit" class="danger-button" disabled>Permanently delete</button></div></form></dialog>'+
+ '<dialog id="guestEditor" class="admin-edit-dialog" aria-labelledby="guestEditorTitle"><form id="guestEditorForm"><h2 id="guestEditorTitle"></h2><p id="guestEditorGuest" class="small"></p><div id="guestEditorFields"></div><p id="guestEditorError" role="alert"></p><div class="editor-actions"><button type="button" id="guestEditorCancel">Cancel</button><button type="submit" class="primary" id="guestEditorSave">Save changes</button></div></form></dialog>';
  $('search').oninput=$('filter').onchange=renderRows;$('export').onclick=excelExport;$('refresh').onclick=()=>refresh();
  $('logout').onclick=async()=>{try{await request('/auth/v1/logout',{},true);}catch{}accessToken='';clearInterval(timer);rows=[];login();};
  $('createForm').onsubmit=async e=>{e.preventDefault();const form=e.currentTarget;if(busy)return;const name=form.elements.name.value.trim(),allocated=Number(form.elements.allocated.value);if(!name||!Number.isInteger(allocated)||allocated<1||allocated>100)return message('Enter a valid guest name and allocation.',true);const duplicate=rows.find(r=>!r.revoked&&r.guest_name.trim().toLowerCase()===name.toLowerCase());if(duplicate&&!confirm('A guest with this name already exists. Create a separate invitation?'))return;busy=true;const btn=form.querySelector('button');btn.disabled=true;try{await admin('create',{guest_name:name,allocated});form.reset();if(await refresh())message('Invitation created.');}catch(e){message(e.message,true);}finally{busy=false;btn.disabled=false;}};
@@ -214,13 +215,58 @@ function openDeleteInvitation(r){
  catch(e){$('deleteError').textContent=e.message;}finally{busy=false;input.disabled=false;cancel.disabled=false;btn.disabled=input.value!==r.guest_name;}};
  d.showModal();input.focus();
 }
+
+function guestEditorPayload(r,action,values){
+ if(action==='edit'){
+  const name=String(values.name||'').trim(),raw=String(values.allocated??'').trim(),n=Number(raw);
+  if(!name||name.length>160)throw Error('Enter a guest name of 1–160 characters.');
+  if(!raw||!Number.isInteger(n)||n<1||n>100)throw Error('Allocated guests must be a whole number between 1 and 100.');
+  if(n<Number(r.attending))throw Error('Allocation cannot be below confirmed attendance. Correct the RSVP first.');
+  return {id:r.id,guest_name:name,allocated:n};
+ }
+ if(action!=='response')throw Error('Invalid editor action.');
+ const status=values.status;
+ if(!['accepted','declined','pending'].includes(status))throw Error('Select an RSVP status.');
+ const n=status==='accepted'?Number(values.attending):0;
+ if(status==='accepted'&&(!Number.isInteger(n)||n<1||n>Number(r.allocated)))throw Error('Select a confirmed guest count within the allocation.');
+ return {id:r.id,status,attending:n};
+}
+function openGuestEditor(r,action){
+ if(busy||!['edit','response'].includes(action))return;
+ const d=$('guestEditor'),form=$('guestEditorForm'),fields=$('guestEditorFields'),save=$('guestEditorSave'),cancel=$('guestEditorCancel'),error=$('guestEditorError'),isEdit=action==='edit';
+ $('guestEditorTitle').textContent=isEdit?'Edit guest invitation':'Correct RSVP';
+ $('guestEditorGuest').textContent=r.guest_name;
+ error.textContent='';save.disabled=false;cancel.disabled=false;
+ if(isEdit){
+  fields.innerHTML='<label>Guest or family name<input id="editorName" maxlength="160" autocomplete="off" required></label><label>Allocated guests<input id="editorAllocated" type="number" inputmode="numeric" min="1" max="100" step="1" required></label><p class="editor-hint">Currently confirmed: <strong id="editorCurrentConfirmed"></strong>. Existing invitation links remain unchanged.</p>';
+  $('editorName').value=r.guest_name;$('editorAllocated').value=String(r.allocated);$('editorAllocated').min=String(Math.max(1,Number(r.attending)||0));$('editorCurrentConfirmed').textContent=String(r.attending);
+ }else{
+  fields.innerHTML='<p class="editor-hint">Allocated guests: <strong id="editorCurrentAllocated"></strong></p><label>RSVP status<select id="editorStatus" required><option value="accepted">Accepted</option><option value="declined">Declined</option><option value="pending">Pending</option></select></label><label id="editorAttendingField">Confirmed attendees<select id="editorAttending" required></select></label><div id="editorResponsePreview" class="editor-preview" aria-live="polite"></div>';
+  const status=$('editorStatus'),count=$('editorAttending');
+  $('editorCurrentAllocated').textContent=String(r.allocated);
+  count.innerHTML=Array.from({length:Number(r.allocated)},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+'</option>').join('');
+  status.value=r.status;count.value=String(r.attending>0?r.attending:r.allocated);
+  const sync=()=>{const accepted=status.value==='accepted';$('editorAttendingField').hidden=!accepted;count.disabled=!accepted;count.required=accepted;const confirmed=accepted?Number(count.value):0;const pending=status.value==='pending';$('editorResponsePreview').textContent=pending?'Pending allocated: '+r.allocated+' · Guest may respond again.':'Confirmed: '+confirmed+' · Not attending: '+(Number(r.allocated)-confirmed);error.textContent='';};
+  status.onchange=count.onchange=sync;sync();
+ }
+ cancel.onclick=()=>{if(!busy)d.close();};d.oncancel=e=>{if(busy)e.preventDefault();};
+ form.onsubmit=async e=>{
+  e.preventDefault();if(busy)return;
+  let payload;try{payload=guestEditorPayload(r,action,isEdit?{name:$('editorName').value,allocated:$('editorAllocated').value}:{status:$('editorStatus').value,attending:$('editorAttending').value});}catch(err){error.textContent=err.message;return;}
+  busy=true;save.disabled=true;cancel.disabled=true;error.textContent='';
+  const controls=Array.from(fields.querySelectorAll('input,select'));const prior=controls.map(el=>el.disabled);controls.forEach(el=>el.disabled=true);
+  try{await admin(action,payload);d.close();if(await refresh())message(isEdit?'Invitation updated.':'RSVP corrected.');}
+  catch(err){error.textContent=err.message||'Unable to save changes. Please try again.';}
+  finally{busy=false;save.disabled=false;cancel.disabled=false;controls.forEach((el,i)=>el.disabled=prior[i]);}
+ };
+ d.showModal();
+}
 async function handleGuestAction(e){
  const btn=e.target.closest('button[data-action]');if(!btn)return;const r=rows.find(x=>x.id===btn.closest('[data-id]')?.dataset.id);if(!r)return;const action=btn.dataset.action;
  if(action==='delete')return openDeleteInvitation(r);if(r.revoked)return;
  if(action==='copy')return copyLink(guestLink(r));
  if(action==='share'){const url='https://wa.me/?text='+encodeURIComponent('You are warmly invited to Khadijah & Qutubuddin’s wedding celebration. '+guestLink(r));window.open(url,'_blank','noopener,noreferrer');return;}
- if(action==='edit'){const name=prompt('Guest or family name',r.guest_name);if(name===null)return;const count=prompt('Maximum allocated guests',r.allocated);if(count===null)return;const n=Number(count);if(!name.trim()||name.trim().length>160||!Number.isInteger(n)||n<Math.max(1,r.attending)||n>100)return message('Enter a valid guest name and allocation.',true);return mutate('edit',{id:r.id,guest_name:name.trim(),allocated:n},'Invitation updated.');}
- if(action==='response'){const status=prompt('Enter accepted, declined or pending',r.status);if(status===null)return;if(!['accepted','declined','pending'].includes(status))return message('Invalid RSVP status.',true);let n=0;if(status==='accepted'){const count=prompt('Confirmed attendees (1–'+r.allocated+')',r.attending||1);if(count===null)return;n=Number(count);if(!Number.isInteger(n)||n<1||n>r.allocated)return message('Invalid attendee count.',true);}return mutate('response',{id:r.id,status,attending:n},'RSVP corrected.');}
+ if(action==='edit'||action==='response')return openGuestEditor(r,action);
  if(action==='revoke'&&confirm('Revoke this invitation? Its links will stop working.'))return mutate('revoke',{id:r.id},'Invitation revoked.');
 }
 let refreshSequence=0;

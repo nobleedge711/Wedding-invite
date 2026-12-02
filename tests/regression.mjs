@@ -122,7 +122,7 @@ async function runRegression(app, html, css) {
  doc.hidden=false;handlers.visibilitychange();await Promise.resolve();check('Music resumes when previously enabled',plays===2&&!mock.paused);
  button.onclick();doc.hidden=true;handlers.visibilitychange();doc.hidden=false;handlers.visibilitychange();check('Manual mute persists across visibility changes',mock.paused&&plays===2&&button['aria-pressed']==='false');
  button.onclick();await Promise.resolve();check('Manual play resumes',plays===3&&!mock.paused);winHandlers.pagehide();check('Pagehide pauses music',mock.paused);
- check('Reference-frame gold preserves the actual background and original media references',html.includes('/assets/ivory-floral-maroon.jpg')&&html.includes('maroon-44')&&foil.includes('--foil-gradient:linear-gradient(180deg')&&!foil.includes('url('));
+ check('Reference-frame gold preserves the actual background and original media references',html.includes('/assets/ivory-floral-maroon.jpg')&&html.includes('maroon-45')&&foil.includes('--foil-gradient:linear-gradient(180deg')&&!foil.includes('url('));
  check('Opening has accessible Bismillah artwork and live editable religious text',html.includes('class="religious-sheet live-religious" lang="ar" dir="rtl"')&&html.includes('alt="بسم الله الرحمن الرحيم"')&&html.includes('/assets/bismillah-reference-maroon.svg')&&html.includes('الحمد لله والشكر لوليه</p>')&&!html.includes('/assets/religious-blessing-gold.svg'));
  check('Names retain original vector path references without black strokes',['bride','groom'].every(n=>html.includes('/assets/'+n+'-polished.svg'))&&css.includes('#couplePage .person img{\n opacity:1;mix-blend-mode:normal;')&&!css.includes('-webkit-text-stroke:0.25px #000'));
  const reading=css.slice(css.lastIndexOf('/* Readability edition'),css.lastIndexOf('/* December ivory & maroon edition'));
@@ -221,7 +221,7 @@ async function runRegression(app, html, css) {
  check('Guest routes block desktop before any guest invitation or RPC initialization',actions.join(',')==='blocked,blocked,blocked');
  actions=[];await runMain('/invite',phone);await runMain('/admin',desktopDevices[0]);await runMain('/family',desktopDevices[1]);
  check('Mobile invitations and admin route are preserved; family access is disabled',actions.join(',')==='invite,admin,family-disabled');
- check('Blocked message is plain text with a white background and new JS cache version',app.includes("root.textContent='Please open this website on a mobile device.'")&&css.includes('body.mobile-only-blocked{margin:0;background:#fff')&&html.includes('/app.js?v=maroon-44'));
+ check('Blocked message is plain text with a white background and new JS cache version',app.includes("root.textContent='Please open this website on a mobile device.'")&&css.includes('body.mobile-only-blocked{margin:0;background:#fff')&&html.includes('/app.js?v=maroon-45'));
  }
  {
  const resolverSource=app.slice(app.indexOf('function resolveWeddingRoute('),app.indexOf('const C='));
@@ -246,6 +246,19 @@ async function runRegression(app, html, css) {
  check('Admin has card view and desktop table, responsive layout and exact-name delete validation',app.includes('id="guestCards"')&&app.includes('id="tableBody"')&&app.includes('input.value!==r.guest_name')&&app.includes("admin('delete',{id:r.id,confirm_name:input.value})")&&css.includes('.admin .table-scroll{display:none}')&&css.includes('.admin .guest-cards{display:grid;')&&!app.includes('family_create')&&!app.includes('id="createFamily"'));
  }
  check('Mobile guest cards stretch to panel width without inherited article margins',css.includes('grid-template-columns:minmax(0,1fr);justify-items:stretch;width:100%;gap:12px')&&css.includes('.admin .guest-card{width:100%;min-width:0;max-width:none;margin:0;justify-self:stretch'));
+ {
+ const payload=new Function(section('function guestEditorPayload(','function openGuestEditor(')+';return guestEditorPayload;')();
+ const r={id:'test',guest_name:'Test Family',allocated:10,attending:5,status:'accepted'};
+ const edit=payload(r,'edit',{name:' Corrected Family ',allocated:'12'});
+ check('Edit saves both name and allocation without changing link identity',edit.id==='test'&&edit.guest_name==='Corrected Family'&&edit.allocated===12&&Object.keys(edit).length===3);
+ let rejected=0;for(const values of [{name:'Test',allocated:'4'},{name:'Test',allocated:'3.5'},{name:'',allocated:'10'},{name:'Test',allocated:'101'}]){try{payload(r,'edit',values);}catch{rejected++;}}
+ check('Edit blocks invalid allocation and allocation below confirmed guests',rejected===4);
+ const accepted=payload(r,'response',{status:'accepted',attending:'7'}),declined=payload(r,'response',{status:'declined',attending:'7'}),pending=payload(r,'response',{status:'pending',attending:'7'});
+ check('RSVP selection saves the chosen attendance and resets count for declined or pending',accepted.attending===7&&declined.attending===0&&pending.attending===0&&pending.status==='pending');
+ let invalid=0;for(const values of [{status:'accepted',attending:11},{status:'accepted',attending:0},{status:'accepted',attending:1.5},{status:'unknown',attending:2}]){try{payload(r,'response',values);}catch{invalid++;}}
+ check('RSVP correction rejects invalid status and out-of-range counts',invalid===4);
+ check('Guest editor uses native dialogs and status and attendee selectors, replacing browser prompts',app.includes('id="guestEditor"')&&app.includes('id="editorName"')&&app.includes('id="editorAllocated"')&&app.includes('id="editorStatus"')&&app.includes('id="editorAttending"')&&app.includes("openGuestEditor(r,action)")&&!app.includes("prompt('Guest or family name'")&&!app.includes("prompt('Enter accepted, declined or pending'"));
+ }
  return results;
 }
 const results=await runRegression(readFileSync('app.js','utf8'),readFileSync('index.html','utf8'),readFileSync('style.css','utf8'));

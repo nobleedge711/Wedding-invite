@@ -1727,3 +1727,18 @@ body.mobile-only-blocked{margin:0;background:#fff;color:#111;font:16px/1.5 syste
  .admin .guest-empty{color:#756654;text-align:center;padding:15px}
  .admin .admin-delete-dialog{padding:16px}
 }
+
+/* Admin edit dialogs only: consistent controls on touch and desktop. */
+.admin .admin-edit-dialog{width:min(92vw,460px);max-width:92vw;max-height:86vh;max-height:86dvh;overflow:auto;box-sizing:border-box;border:1px solid #ded2bf;border-radius:16px;padding:22px;background:#fffdf8;color:#514638}
+.admin .admin-edit-dialog form,.admin #guestEditorFields{display:grid;gap:14px;min-width:0}
+.admin .admin-edit-dialog :is(h2,p){margin:0;overflow-wrap:anywhere}
+.admin .admin-edit-dialog label{display:grid;gap:6px;min-width:0;font-weight:500}
+.admin .admin-edit-dialog :is(input,select){width:100%;min-width:0;min-height:46px;font-size:16px;border:1px solid #d4c6ae;border-radius:8px;background:#fffdfa;padding:10px 12px}
+.admin .admin-edit-dialog .editor-hint{color:#756654;font-size:13px}
+.admin .editor-preview{background:#f8f3e9;border-radius:10px;padding:11px;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.admin #guestEditorError{color:#922c29;font-size:13px}
+.admin #guestEditorError:empty{display:none}
+.admin .editor-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.admin .editor-actions button{min-height:44px;white-space:normal}
+.admin .editor-actions button:disabled{opacity:.6}
+@media(max-width:760px){.admin .admin-edit-dialog{padding:16px}}
