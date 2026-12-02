@@ -191,7 +191,7 @@ function renderDashboard(){
  '<dialog id="deleteInvitationDialog" class="admin-delete-dialog" aria-labelledby="deleteTitle"><form id="deleteInvitationForm"><h2 id="deleteTitle">Permanently delete invitation?</h2><p><strong id="deleteGuestName"></strong></p><p>This permanently deletes this guest, their RSVP and their allocation. Both invitation links will stop working. This cannot be undone.</p><label>Type the exact guest name to confirm<input id="deleteNameInput" autocomplete="off" spellcheck="false" required></label><p id="deleteError" role="alert"></p><div class="delete-actions"><button id="cancelDelete" type="button">Cancel</button><button id="confirmDelete" type="submit" class="danger-button" disabled>Permanently delete</button></div></form></dialog>'+
  '<dialog id="guestEditor" class="admin-edit-dialog" aria-labelledby="guestEditorTitle"><form id="guestEditorForm"><h2 id="guestEditorTitle"></h2><p id="guestEditorGuest" class="small"></p><div id="guestEditorFields"></div><p id="guestEditorError" role="alert"></p><div class="editor-actions"><button type="button" id="guestEditorCancel">Cancel</button><button type="submit" class="primary" id="guestEditorSave">Save changes</button></div></form></dialog>';
  $('search').oninput=$('filter').onchange=renderRows;$('export').onclick=excelExport;$('refresh').onclick=()=>refresh();
- $('logout').onclick=async()=>{try{await request('/auth/v1/logout',{},true);}catch{}accessToken='';clearInterval(timer);rows=[];login();};
+ $('logout').onclick=async()=>{try{await request('/auth/v1/logout',{},true);}catch{}accessToken='';stopAdminRefresh();rows=[];login();};
  $('createForm').onsubmit=async e=>{e.preventDefault();const form=e.currentTarget;if(busy)return;const name=form.elements.name.value.trim(),allocated=Number(form.elements.allocated.value);if(!name||!Number.isInteger(allocated)||allocated<1||allocated>100)return message('Enter a valid guest name and allocation.',true);const duplicate=rows.find(r=>!r.revoked&&r.guest_name.trim().toLowerCase()===name.toLowerCase());if(duplicate&&!confirm('A guest with this name already exists. Create a separate invitation?'))return;busy=true;const btn=form.querySelector('button');btn.disabled=true;try{await admin('create',{guest_name:name,allocated});form.reset();if(await refresh())message('Invitation created.');}catch(e){message(e.message,true);}finally{busy=false;btn.disabled=false;}};
  $('tableBody').onclick=$('guestCards').onclick=handleGuestAction;
 }
@@ -274,11 +274,32 @@ async function handleGuestAction(e){
  if(action==='edit'||action==='response')return openGuestEditor(r,action);
  if(action==='revoke'&&confirm('Revoke this invitation? Its links will stop working.'))return mutate('revoke',{id:r.id},'Invitation revoked.');
 }
+function startAdminRefresh(doc=document,win=window){
+ stopAdminRefresh();
+ let lastStarted=0,running=false,stopped=false;
+ const run=async()=>{
+  if(stopped||doc.hidden||busy||!accessToken||!$('tableBody')||running)return;
+  if(Date.now()-lastStarted<1000)return;
+  running=true;lastStarted=Date.now();
+  try{await refresh();}finally{running=false;}
+ };
+ const onVisible=()=>{if(!doc.hidden)void run();};
+ doc.addEventListener('visibilitychange',onVisible);
+ win.addEventListener('focus',onVisible);
+ win.addEventListener('pageshow',onVisible);
+ timer=setInterval(run,30000);
+ adminRefreshCleanup=()=>{stopped=true;doc.removeEventListener('visibilitychange',onVisible);win.removeEventListener('focus',onVisible);win.removeEventListener('pageshow',onVisible);};
+}
+let adminRefreshCleanup=null;
+function stopAdminRefresh(){
+ clearInterval(timer);timer=null;
+ if(adminRefreshCleanup){adminRefreshCleanup();adminRefreshCleanup=null;}
+}
 let refreshSequence=0;
 async function refresh(){const seq=++refreshSequence,session=accessToken;try{const data=await admin('list');if(seq!==refreshSequence||session!==accessToken||!$('tableBody'))return false;rows=Array.isArray(data.invitations)?data.invitations:[];renderRows();return true;}catch(e){if(seq===refreshSequence&&session===accessToken)message(e.message,true);return false;}}
 async function mutate(action,data,success){if(busy)return;busy=true;try{await admin(action,data);if(await refresh())message(success);}catch(e){message(e.message,true);}finally{busy=false;}}
 function login(){root.className='admin';root.innerHTML='<section class="panel"><h1>Wedding administration</h1><p>Sign in with your authorized Supabase account.</p><form id="loginForm"><label>Email<input name="email" type="email" autocomplete="username" required></label><label>Password<input name="password" type="password" autocomplete="current-password" required></label><button class="primary">Sign in</button><p id="loginError" role="alert"></p></form></section>';
- $('loginForm').onsubmit=async e=>{e.preventDefault();const form=e.currentTarget,btn=form.querySelector('button');btn.disabled=true;try{const r=await request('/auth/v1/token?grant_type=password',{email:form.elements.email.value,password:form.elements.password.value});accessToken=r.access_token;await admin('list');form.reset();renderDashboard();await refresh();timer=setInterval(()=>{if(!busy)refresh();},30000);}catch(e){accessToken='';$('loginError').textContent=e.message;btn.disabled=false;}};}
+ $('loginForm').onsubmit=async e=>{e.preventDefault();const form=e.currentTarget,btn=form.querySelector('button');btn.disabled=true;try{const r=await request('/auth/v1/token?grant_type=password',{email:form.elements.email.value,password:form.elements.password.value});accessToken=r.access_token;await admin('list');form.reset();renderDashboard();await refresh();startAdminRefresh();}catch(e){accessToken='';$('loginError').textContent=e.message;btn.disabled=false;}};}
 // Guest invitation requires a mobile browser identity, not merely a narrow window.
 function isMobileInvitationDevice(device={}){
  const ua=String(device.userAgent||''),platform=String(device.platform||''),hint=String(device.userAgentData?.platform||'');

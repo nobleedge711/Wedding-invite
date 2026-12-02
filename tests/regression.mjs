@@ -122,7 +122,7 @@ async function runRegression(app, html, css) {
  doc.hidden=false;handlers.visibilitychange();await Promise.resolve();check('Music resumes when previously enabled',plays===2&&!mock.paused);
  button.onclick();doc.hidden=true;handlers.visibilitychange();doc.hidden=false;handlers.visibilitychange();check('Manual mute persists across visibility changes',mock.paused&&plays===2&&button['aria-pressed']==='false');
  button.onclick();await Promise.resolve();check('Manual play resumes',plays===3&&!mock.paused);winHandlers.pagehide();check('Pagehide pauses music',mock.paused);
- check('Reference-frame gold preserves the actual background and original media references',html.includes('/assets/ivory-floral-maroon.jpg')&&html.includes('maroon-46')&&foil.includes('--foil-gradient:linear-gradient(180deg')&&!foil.includes('url('));
+ check('Reference-frame gold preserves the actual background and original media references',html.includes('/assets/ivory-floral-maroon.jpg')&&html.includes('maroon-47')&&foil.includes('--foil-gradient:linear-gradient(180deg')&&!foil.includes('url('));
  check('Opening has accessible Bismillah artwork and live editable religious text',html.includes('class="religious-sheet live-religious" lang="ar" dir="rtl"')&&html.includes('alt="بسم الله الرحمن الرحيم"')&&html.includes('/assets/bismillah-reference-maroon.svg')&&html.includes('الحمد لله والشكر لوليه</p>')&&!html.includes('/assets/religious-blessing-gold.svg'));
  check('Names retain original vector path references without black strokes',['bride','groom'].every(n=>html.includes('/assets/'+n+'-polished.svg'))&&css.includes('#couplePage .person img{\n opacity:1;mix-blend-mode:normal;')&&!css.includes('-webkit-text-stroke:0.25px #000'));
  const reading=css.slice(css.lastIndexOf('/* Readability edition'),css.lastIndexOf('/* December ivory & maroon edition'));
@@ -221,7 +221,7 @@ async function runRegression(app, html, css) {
  check('Guest routes block desktop before any guest invitation or RPC initialization',actions.join(',')==='blocked,blocked,blocked');
  actions=[];await runMain('/invite',phone);await runMain('/admin',desktopDevices[0]);await runMain('/family',desktopDevices[1]);
  check('Mobile invitations and admin route are preserved; family access is disabled',actions.join(',')==='invite,admin,family-disabled');
- check('Blocked message is plain text with a white background and new JS cache version',app.includes("root.textContent='Please open this website on a mobile device.'")&&css.includes('body.mobile-only-blocked{margin:0;background:#fff')&&html.includes('/app.js?v=maroon-46'));
+ check('Blocked message is plain text with a white background and new JS cache version',app.includes("root.textContent='Please open this website on a mobile device.'")&&css.includes('body.mobile-only-blocked{margin:0;background:#fff')&&html.includes('/app.js?v=maroon-47'));
  }
  {
  const resolverSource=app.slice(app.indexOf('function resolveWeddingRoute('),app.indexOf('const C='));
@@ -271,6 +271,21 @@ async function runRegression(app, html, css) {
  }
  check('Wedding sharing metadata is generic, static and includes a landscape PNG',html.includes('property="og:title" content="Khadijah &amp; Qutbuddin | Wedding Invitation"')&&html.includes('property="og:image" content="https://wedding-invite-dl6.pages.dev/assets/wedding-share-v3.png"')&&html.includes('property="og:image:width" content="1200"')&&html.includes('property="og:image:height" content="630"')&&!html.slice(0,html.indexOf('</head>')).includes('#token=')&&html.includes('noindex,nofollow,noarchive'));
  check('Share artwork alternative text identifies original Arabic name calligraphy and date',html.includes('Original Arabic bride and groom calligraphy, 14 January 2027'));
+ {
+ const listeners={doc:new Map(),win:new Map()},events=map=>({addEventListener:(k,f)=>map.set(k,f),removeEventListener:(k,f)=>{if(map.get(k)===f)map.delete(k)}});
+ const doc={...events(listeners.doc),hidden:false},win=events(listeners.win);
+ let calls=0,intervalFn=null,delay=0,clock=10000,clears=0;
+ const env=new Function('doc','win','refresh','$','setInterval','clearInterval','Date',section('function startAdminRefresh(','let refreshSequence=0;').replace('doc=document,win=window','doc,win')+';let timer=null,busy=false,accessToken="test";return {start:()=>startAdminRefresh(doc,win),stop:stopAdminRefresh,busy:v=>busy=v,session:v=>accessToken=v};')(doc,win,async()=>{calls++;},()=>({}),(f,ms)=>{intervalFn=f;delay=ms;return 1;},()=>{clears++;},{now:()=>clock});
+ const settle=async()=>{await Promise.resolve();await Promise.resolve();};
+ env.start();check('Admin retains 30-second polling',delay===30000);
+ doc.hidden=true;listeners.doc.get('visibilitychange')();await settle();check('No refresh while backgrounded',calls===0);
+ doc.hidden=false;listeners.doc.get('visibilitychange')();await settle();check('Visibility restoration triggers immediate refresh',calls===1);
+ listeners.win.get('focus')();listeners.win.get('pageshow')();await settle();check('Duplicate resume events are coalesced',calls===1);
+ clock+=2000;listeners.win.get('focus')();await settle();check('Returning focus triggers immediate refresh',calls===2);
+ clock+=2000;env.busy(true);listeners.win.get('pageshow')();await settle();check('No automatic refresh during pending mutation',calls===2);
+ env.busy(false);clock+=30000;await intervalFn();check('Periodic refresh still runs',calls===3);
+ env.stop();check('Logout removes timer and all resume event listeners',listeners.doc.size===0&&listeners.win.size===0&&clears>=1);
+ }
  return results;
 }
 const results=await runRegression(readFileSync('app.js','utf8'),readFileSync('index.html','utf8'),readFileSync('style.css','utf8'));
