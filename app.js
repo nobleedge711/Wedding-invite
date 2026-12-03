@@ -159,7 +159,13 @@ function stats(data){const a=data.filter(x=>!x.revoked),accepted=a.filter(x=>x.s
  return [['Allocated guests',sum(a,'allocated')],['Confirmed guests',confirmed],['Guests not attending',sum(accepted,'allocated')-confirmed+sum(declined,'allocated')],['Pending allocated',sum(pending,'allocated')],['Confirmed thaal',Math.ceil(confirmed/8)]];}
 const fmtDate=v=>v?new Intl.DateTimeFormat('en-IN',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Kolkata'}).format(new Date(v)):'—';
 function guestLink(r,origin=location.origin){return /^[A-Za-z0-9_-]{10}$/.test(r.compact_code||'')?origin+'/#'+r.compact_code:/^[A-Za-z0-9_-]{16}$/.test(r.short_code||'')?origin+'/#s='+r.short_code:origin+'/invite#token='+r.token;}
-async function copyLink(s){try{await navigator.clipboard.writeText(s);message('Link copied.');}catch{prompt('Copy this private link',s);}}
+const invitationMessageText="*Salaam e Jameel*\n\nHamara ghar ma, Shadi ni Masarrat Naseeb thai che, ye munasabat si lonavala ma *khushi nu jaman* kidu che, ehma aapne Mal Ikraam Izan araz kariye che.\n\nZaroor Padharjo, Ghani Khushi thase 😊\n\nKindly RSVP, taake jaman zaaiye na thai.";
+function invitationMessage(r,origin=location.origin){return invitationMessageText+'\n\n'+guestLink(r,origin);}
+async function copyLink(s){try{await navigator.clipboard.writeText(s);message('Invitation copied.');}catch{
+ const dlg=document.createElement('dialog');dlg.className='admin-edit-dialog';dlg.setAttribute('aria-label','Copy invitation');
+ const title=document.createElement('h2');title.textContent='Copy invitation';const hint=document.createElement('p');hint.textContent='Select and copy the full message below.';
+ const area=document.createElement('textarea');area.value=s;area.readOnly=true;area.rows=12;area.style.cssText='width:100%;box-sizing:border-box;resize:vertical;font:inherit;line-height:1.4;margin:12px 0;';const close=document.createElement('button');close.type='button';close.textContent='Close';close.onclick=()=>dlg.close();dlg.append(title,hint,area,close);document.querySelector('.admin').append(dlg);dlg.addEventListener('close',()=>dlg.remove(),{once:true});dlg.showModal();area.focus();area.select();
+}}
 function message(s,error=false){const el=$('dashboardMessage');if(el){el.textContent=s;el.classList.toggle('error',error);}}
 function filtered(){const search=($('search')?.value||'').trim().toLowerCase(),status=$('filter')?.value||'';return rows.filter(r=>r.guest_name.toLowerCase().includes(search)&&(!status||(status==='revoked'?r.revoked:!r.revoked&&r.status===status)));}
 function xlsxWorkbook(records){
@@ -196,7 +202,7 @@ function renderDashboard(){
  $('tableBody').onclick=$('guestCards').onclick=handleGuestAction;
 }
 function guestActions(r){
- const regular='<button data-action="copy">Copy link</button><button data-action="share">WhatsApp</button><button data-action="edit">Edit</button><button data-action="response">Correct RSVP</button><button data-action="revoke">Revoke</button>';
+ const regular='<button data-action="copy">Copy invitation</button><button data-action="share">WhatsApp</button><button data-action="edit">Edit</button><button data-action="response">Correct RSVP</button><button data-action="revoke">Revoke</button>';
  return '<div class="row-actions" data-id="'+esc(r.id)+'">'+(r.revoked?'':regular)+'<button class="danger-action" data-action="delete">Delete</button></div>';
 }
 function guestCard(r){
@@ -269,8 +275,8 @@ function openGuestEditor(r,action){
 async function handleGuestAction(e){
  const btn=e.target.closest('button[data-action]');if(!btn)return;const r=rows.find(x=>x.id===btn.closest('[data-id]')?.dataset.id);if(!r)return;const action=btn.dataset.action;
  if(action==='delete')return openDeleteInvitation(r);if(r.revoked)return;
- if(action==='copy')return copyLink(guestLink(r));
- if(action==='share'){const url='https://wa.me/?text='+encodeURIComponent('You are warmly invited to Khadijah & Qutubuddin’s wedding celebration. '+guestLink(r));window.open(url,'_blank','noopener,noreferrer');return;}
+ if(action==='copy')return copyLink(invitationMessage(r));
+ if(action==='share'){const url='https://wa.me/?text='+encodeURIComponent(invitationMessage(r));window.open(url,'_blank','noopener,noreferrer');return;}
  if(action==='edit'||action==='response')return openGuestEditor(r,action);
  if(action==='revoke'&&confirm('Revoke this invitation? Its links will stop working.'))return mutate('revoke',{id:r.id},'Invitation revoked.');
 }

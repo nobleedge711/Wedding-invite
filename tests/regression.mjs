@@ -122,7 +122,7 @@ async function runRegression(app, html, css) {
  doc.hidden=false;handlers.visibilitychange();await Promise.resolve();check('Music resumes when previously enabled',plays===2&&!mock.paused);
  button.onclick();doc.hidden=true;handlers.visibilitychange();doc.hidden=false;handlers.visibilitychange();check('Manual mute persists across visibility changes',mock.paused&&plays===2&&button['aria-pressed']==='false');
  button.onclick();await Promise.resolve();check('Manual play resumes',plays===3&&!mock.paused);winHandlers.pagehide();check('Pagehide pauses music',mock.paused);
- check('Reference-frame gold preserves the actual background and original media references',html.includes('/assets/ivory-floral-maroon.jpg')&&html.includes('maroon-48')&&foil.includes('--foil-gradient:linear-gradient(180deg')&&!foil.includes('url('));
+ check('Reference-frame gold preserves the actual background and original media references',html.includes('/assets/ivory-floral-maroon.jpg')&&html.includes('maroon-49')&&foil.includes('--foil-gradient:linear-gradient(180deg')&&!foil.includes('url('));
  check('Opening has accessible Bismillah artwork and live editable religious text',html.includes('class="religious-sheet live-religious" lang="ar" dir="rtl"')&&html.includes('alt="بسم الله الرحمن الرحيم"')&&html.includes('/assets/bismillah-reference-maroon.svg')&&html.includes('الحمد لله والشكر لوليه</p>')&&!html.includes('/assets/religious-blessing-gold.svg'));
  check('Names retain original vector path references without black strokes',['bride','groom'].every(n=>html.includes('/assets/'+n+'-polished.svg'))&&css.includes('#couplePage .person img{\n opacity:1;mix-blend-mode:normal;')&&!css.includes('-webkit-text-stroke:0.25px #000'));
  const reading=css.slice(css.lastIndexOf('/* Readability edition'),css.lastIndexOf('/* December ivory & maroon edition'));
@@ -221,7 +221,7 @@ async function runRegression(app, html, css) {
  check('Guest routes block desktop before any guest invitation or RPC initialization',actions.join(',')==='blocked,blocked,blocked');
  actions=[];await runMain('/invite',phone);await runMain('/admin',desktopDevices[0]);await runMain('/family',desktopDevices[1]);
  check('Mobile invitations and admin route are preserved; family access is disabled',actions.join(',')==='invite,admin,family-disabled');
- check('Blocked message is plain text with a white background and new JS cache version',app.includes("root.textContent='Please open this website on a mobile device.'")&&css.includes('body.mobile-only-blocked{margin:0;background:#fff')&&html.includes('/app.js?v=maroon-48'));
+ check('Blocked message is plain text with a white background and new JS cache version',app.includes("root.textContent='Please open this website on a mobile device.'")&&css.includes('body.mobile-only-blocked{margin:0;background:#fff')&&html.includes('/app.js?v=maroon-49'));
  }
  {
  const resolverSource=app.slice(app.indexOf('function resolveWeddingRoute('),app.indexOf('const C='));
@@ -287,6 +287,15 @@ async function runRegression(app, html, css) {
  env.stop();check('Logout removes timer and all resume event listeners',listeners.doc.size===0&&listeners.win.size===0&&clears>=1);
  }
  check('Kindly RSVP uses upright readable Georgia rather than Pinyon Script',css.includes(".invitation-view #letter #rsvp .response-sheet h2{\n font-family:Georgia,'Times New Roman',serif;")&&css.includes('.invitation-view #letter #rsvp .response-sheet h2 i{font-style:normal;font-weight:400}')&&!css.includes('.invitation-view #letter #rsvp .response-sheet h2,\n.invitation-view #letter #rsvp .response-sheet h2 i{'));
+ {
+ const fn=new Function(section('function guestLink(','async function copyLink')+';return invitationMessage;')();
+ const msg="*Salaam e Jameel*\n\nHamara ghar ma, Shadi ni Masarrat Naseeb thai che, ye munasabat si lonavala ma *khushi nu jaman* kidu che, ehma aapne Mal Ikraam Izan araz kariye che.\n\nZaroor Padharjo, Ghani Khushi thase 😊\n\nKindly RSVP, taake jaman zaaiye na thai.",origin='https://example.test',code='K8x2mP7qR4',old='Ab1_Xy7-zR2mN9Qa',long='a'.repeat(64);
+ const invite={compact_code:code,short_code:old,token:long};
+ const result=fn(invite,origin);
+ check('Invitation text preserves exact wording, WhatsApp bold markers, emoji and paragraph breaks',result===msg+'\n\n'+origin+'/#'+code);
+ check('Both share and copy use the same full personalized message',app.includes("if(action==='copy')return copyLink(invitationMessage(r));")&&app.includes("encodeURIComponent(invitationMessage(r))")&&app.includes('data-action="copy">Copy invitation</button>')&&!app.includes('You are warmly invited to Khadijah & Qutubuddin’s wedding celebration.'));
+ check('Invitation message retains legacy link support and WhatsApp URL encoding',fn({short_code:old,token:long},origin)===msg+'\n\n'+origin+'/#s='+old&&fn({token:long},origin)===msg+'\n\n'+origin+'/invite#token='+long&&decodeURIComponent(encodeURIComponent(result))===result);
+ }
  return results;
 }
 const results=await runRegression(readFileSync('app.js','utf8'),readFileSync('index.html','utf8'),readFileSync('style.css','utf8'));
