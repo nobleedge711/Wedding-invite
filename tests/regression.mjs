@@ -56,9 +56,9 @@ async function runRegression(app, html, css) {
  let lookupCalls=0;const noToken=await resolve('',async()=>{lookupCalls++;})(false);
  check('Public homepage opens without invitation RPC',noToken.public_view&&noToken.allocated===0&&lookupCalls===0);
  const malformed=await resolve('bad',async()=>{lookupCalls++;})(false);
- check('Malformed invitation opens read-only public view',malformed.reason==='invalid'&&lookupCalls===0);
+ check('Malformed invitation is classified as invalid',malformed.reason==='invalid'&&lookupCalls===0);
  const denied=await resolve('b'.repeat(64),async()=>{throw Error('Invalid invitation');})(true);
- check('Invalid or revoked link opens read-only public view',denied.public_view&&denied.allocated===0&&denied.reason==='invalid');
+ check('Invalid or revoked token is classified as invalid',denied.public_view&&denied.allocated===0&&denied.reason==='invalid');
  const live=await resolve('b'.repeat(64),async(name,body)=>{lookupCalls++;return {...initial,opened:body.p_open};})(true);
  check('Valid guest lookup preserves allocation and records opening',live.allocated===4&&live.opened===true&&lookupCalls===1);
  const unavailable=await resolve('b'.repeat(64),async()=>{throw Error('Network failure');})(false);
@@ -122,7 +122,7 @@ async function runRegression(app, html, css) {
  doc.hidden=false;handlers.visibilitychange();await Promise.resolve();check('Music resumes when previously enabled',plays===2&&!mock.paused);
  button.onclick();doc.hidden=true;handlers.visibilitychange();doc.hidden=false;handlers.visibilitychange();check('Manual mute persists across visibility changes',mock.paused&&plays===2&&button['aria-pressed']==='false');
  button.onclick();await Promise.resolve();check('Manual play resumes',plays===3&&!mock.paused);winHandlers.pagehide();check('Pagehide pauses music',mock.paused);
- check('Reference-frame gold preserves the actual background and original media references',html.includes('/assets/ivory-floral-maroon.jpg')&&html.includes('maroon-49')&&foil.includes('--foil-gradient:linear-gradient(180deg')&&!foil.includes('url('));
+ check('Reference-frame gold preserves the actual background and original media references',html.includes('/assets/ivory-floral-maroon.jpg')&&html.includes('maroon-50')&&foil.includes('--foil-gradient:linear-gradient(180deg')&&!foil.includes('url('));
  check('Opening has accessible Bismillah artwork and live editable religious text',html.includes('class="religious-sheet live-religious" lang="ar" dir="rtl"')&&html.includes('alt="بسم الله الرحمن الرحيم"')&&html.includes('/assets/bismillah-reference-maroon.svg')&&html.includes('الحمد لله والشكر لوليه</p>')&&!html.includes('/assets/religious-blessing-gold.svg'));
  check('Names retain original vector path references without black strokes',['bride','groom'].every(n=>html.includes('/assets/'+n+'-polished.svg'))&&css.includes('#couplePage .person img{\n opacity:1;mix-blend-mode:normal;')&&!css.includes('-webkit-text-stroke:0.25px #000'));
  const reading=css.slice(css.lastIndexOf('/* Readability edition'),css.lastIndexOf('/* December ivory & maroon edition'));
@@ -221,7 +221,7 @@ async function runRegression(app, html, css) {
  check('Guest routes block desktop before any guest invitation or RPC initialization',actions.join(',')==='blocked,blocked,blocked');
  actions=[];await runMain('/invite',phone);await runMain('/admin',desktopDevices[0]);await runMain('/family',desktopDevices[1]);
  check('Mobile invitations and admin route are preserved; family access is disabled',actions.join(',')==='invite,admin,family-disabled');
- check('Blocked message is plain text with a white background and new JS cache version',app.includes("root.textContent='Please open this website on a mobile device.'")&&css.includes('body.mobile-only-blocked{margin:0;background:#fff')&&html.includes('/app.js?v=maroon-49'));
+ check('Blocked message is plain text with a white background and new JS cache version',app.includes("root.textContent='Please open this website on a mobile device.'")&&css.includes('body.mobile-only-blocked{margin:0;background:#fff')&&html.includes('/app.js?v=maroon-50'));
  }
  {
  const resolverSource=app.slice(app.indexOf('function resolveWeddingRoute('),app.indexOf('const C='));
@@ -295,6 +295,24 @@ async function runRegression(app, html, css) {
  check('Invitation text preserves exact wording, WhatsApp bold markers, emoji and paragraph breaks',result===msg+'\n\n'+origin+'/#'+code);
  check('Both share and copy use the same full personalized message',app.includes("if(action==='copy')return copyLink(invitationMessage(r));")&&app.includes("encodeURIComponent(invitationMessage(r))")&&app.includes('data-action="copy">Copy invitation</button>')&&!app.includes('You are warmly invited to Khadijah & Qutubuddin’s wedding celebration.'));
  check('Invitation message retains legacy link support and WhatsApp URL encoding',fn({short_code:old,token:long},origin)===msg+'\n\n'+origin+'/#s='+old&&fn({token:long},origin)===msg+'\n\n'+origin+'/invite#token='+long&&decodeURIComponent(encodeURIComponent(result))===result);
+ }
+ {
+ const notices=[],gate=new Function('errorScreen',section('function blockInvalidInvitation(','function updateGreeting()')+';return blockInvalidInvitation;')((...args)=>notices.push(args));
+ check('Revoked or deleted invitation gets a clear blocking screen without retry',gate({public_view:true,reason:'invalid'})===true&&notices[0][0]==='This invitation link is no longer available.'&&notices[0][1]===false);
+ check('Temporary lookup failure is blocked with retry instead of being called revoked',gate({public_view:true,reason:'unavailable'})===true&&notices[1][1]===true);
+ check('Valid invitation and intentionally public homepage remain available',gate({allocated:4})===false&&gate({public_view:true,reason:'none'})===false);
+ const run=async(initial,second)=>{
+  const effects=[],open={disabled:false},other={content:{cloneNode:()=>({})},onclick:null,classList:{add:()=>effects.push('animate')}},el=id=>id==='open'?open:other;
+  let calls=0;
+  const f=new Function('loadInvitationGuest','blockInvalidInvitation','document','root','$','updateGreeting','renderRsvp','calendar','loadFont','fitOpeningVerse','observeOpeningVerse','populatePetalCurtains','reduced','startInvitationMusic','show','observe','setTimeout','let guest,busy=false;'+section('async function invitation(){','function stats(')+';return invitation;')(async()=>{calls++;return calls===1?initial:second},r=>{if(r.public_view&&r.reason!=='none'){effects.push('blocked');return true;}return false},{body:{classList:{add:()=>effects.push('body')}},querySelectorAll:()=>[]},{replaceChildren:()=>effects.push('mount')},el,()=>effects.push('greeting'),()=>{},()=>{},()=>Promise.resolve(),()=>{},()=>{},()=>{},true,()=>{effects.push('music');return ()=>effects.push('stopMusic');},()=>effects.push('show'),()=>effects.push('observe'),()=>{});
+  await f();if(open.onclick)await open.onclick();return effects;
+ };
+ const rejected=await run({public_view:true,reason:'invalid'});
+ check('Revoked link blocks before mounting the envelope or wedding content',rejected.join(',')==='blocked');
+ const revokedAfterLoad=await run({allocated:4},{public_view:true,reason:'invalid'});
+ check('Revoked after envelope loads cannot reveal letter and stops music',revokedAfterLoad.includes('stopMusic')&&revokedAfterLoad.includes('blocked')&&!revokedAfterLoad.includes('show')&&!revokedAfterLoad.includes('animate'));
+ const valid=await run({allocated:4},{allocated:4});
+ check('Valid invitation still mounts and opens normally',valid.includes('mount')&&valid.includes('show')&&valid.includes('animate')&&!valid.includes('blocked'));
  }
  return results;
 }

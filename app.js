@@ -20,7 +20,7 @@ const invitationShortCode=shortCodeFromHash(location.hash,fragment);
 const $=id=>document.getElementById(id), esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let accessToken='', guest=null, rows=[], busy=false, timer=null, music=null;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-function errorScreen(message){root.innerHTML='<div class="error-screen"><h2>Wedding Invitation</h2><p>'+esc(message)+'</p><button id="reload" class="cta">Try again</button></div>';$('reload').onclick=()=>location.reload();}
+function errorScreen(message,retry=true,title='Wedding Invitation'){root.innerHTML='<div class="error-screen"><h2>'+esc(title)+'</h2><p>'+esc(message)+'</p>'+(retry?'<button id="reload" class="cta">Try again</button>':'')+'</div>';if(retry)$('reload').onclick=()=>location.reload();}
 async function request(route,body,auth=false){
  if(!C.url||!C.key)throw Error('Wedding service has not been configured.');
  const headers={'apikey':C.key,'Content-Type':'application/json'};
@@ -116,6 +116,7 @@ function startInvitationMusic(){
  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();else play();});
  window.addEventListener('pagehide',pause);window.addEventListener('pageshow',play);
  try{music.volume=volume;}catch{}show('musicToggle',true);paint();play();
+ return ()=>{wanted=false;pause();};
 }
 function observe(){
  const video=$('venueVideo'),letter=$('letter');let videoVisible=false;
@@ -145,13 +146,21 @@ async function loadInvitationGuest(open,code=typeof invitationShortCode==='undef
  try{const result=await rpc('wedding_guest',{p_token:token,p_open:open});if(!result||!Number.isInteger(result.allocated)||result.allocated<1||typeof result.guest_name!=='string')return publicGuest('invalid');return result;}
  catch(e){return publicGuest(/invalid invitation/i.test(e.message)?'invalid':'unavailable');}
 }
+function blockInvalidInvitation(result){
+ if(!result?.public_view||result.reason==='none')return false;
+ if(result.reason==='unavailable')errorScreen('We could not verify your invitation. Please try again.',true,'Unable to open invitation');
+ else errorScreen('This invitation link is no longer available.',false,'Invitation unavailable');
+ return true;
+}
 function updateGreeting(){
  $('guestGreeting').textContent=guest.public_view?'Dear Guest':'Dear '+guest.guest_name;
 }
 async function invitation(){
  guest=await loadInvitationGuest(false);
+ if(blockInvalidInvitation(guest))return;
  document.body.classList.add('invitation-view');root.replaceChildren($('invitation').content.cloneNode(true));updateGreeting();renderRsvp();calendar();loadFont().then(fitOpeningVerse);observeOpeningVerse();populatePetalCurtains();const go=id=>$(id).scrollIntoView({behavior:reduced?'instant':'smooth',block:'start'});$('continueInvitation').onclick=()=>go('couplePage');document.querySelectorAll('.next-page').forEach(button=>button.onclick=()=>go(button.dataset.next));
- $('open').onclick=async()=>{if(busy)return;busy=true;$('open').disabled=true;startInvitationMusic();guest=await loadInvitationGuest(true);
+ $('open').onclick=async()=>{if(busy)return;busy=true;$('open').disabled=true;const stopMusic=startInvitationMusic();guest=await loadInvitationGuest(true);
+ if(guest.public_view&&guest.reason!=='none'){stopMusic?.();busy=false;blockInvalidInvitation(guest);return;}
  updateGreeting();show('letter',true);fitOpeningVerse();renderRsvp();document.body.classList.add('invitation-opening');$('envelope').classList.add('opening');
  observe();setTimeout(()=>{$('envelope').remove();$('blessings').focus({preventScroll:true});},reduced?0:2650);busy=false;};
 }
